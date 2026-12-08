@@ -2,3 +2,195 @@ body{
     background: #190D23;
     color: aliceblue;
 }
+@import url('https://googleapis.com');
+
+:root {
+    --bg-dark: #0E0B16;
+    --bg-folder: #161224;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --accent-lilac: #B67DFF;
+    --accent-lilac-hover: #C89BFF;
+    --sunset-grad: linear-gradient(135deg, #FDBB9F 0%, #F49AC2 50%, #B892FF 100%);
+    --text-main: #FFFFFF;
+    --text-muted: #9892A8;
+}
+
+.auth-page {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    background-color: var(--bg-dark);
+    font-family: 'Unbounded', sans-serif;
+    background-image:
+        radial-gradient(circle at 50% 42%, rgba(182, 125, 255, 0.16) 0%, rgba(244, 154, 194, 0.08) 32%, transparent 65%),
+        radial-gradient(circle at 80% 85%, rgba(253, 187, 159, 0.09) 0%, transparent 50%);
+}
+
+/* Лёгкая зернистость фона */
+.auth-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    z-index: 1;
+}
+
+/* Громкий фоновый заголовок со световым ореолом */
+.bg-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(4.5rem, 16vw, 13.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: rgba(255, 255, 255, 0.03);
+    text-shadow: 0 0 90px rgba(182, 125, 255, 0.25);
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Карточка в стиле папки */
+.folder-card {
+    position: relative;
+    filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.65));
+}
+
+.folder-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-folder);
+    border-top: 1px solid var(--border-subtle);
+    border-left: 1px solid var(--border-subtle);
+    border-radius: 14px 10px 0 0;
+    padding: 0.55rem 1.4rem 0.45rem 1.2rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent-lilac);
+    margin-bottom: -1px;
+    z-index: 2;
+}
+
+.folder-tab::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -22px;
+    width: 28px;
+    height: calc(100% + 1px);
+    background: var(--bg-folder);
+    border-top: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+    border-top-right-radius: 10px;
+    transform: skewX(26deg);
+    transform-origin: bottom left;
+}
+
+.folder-body {
+    position: relative;
+    background: var(--bg-folder);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0 20px 20px 20px;
+    padding: 2.1rem;
+    z-index: 1;
+}
+
+/* Заголовок как на главной: белый + сиреневый акцент */
+.vice-title {
+    font-weight: 700;
+    font-size: 1.55rem;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--text-main);
+}
+
+.vice-title span {
+    color: var(--accent-lilac);
+}
+
+.vice-subtitle-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.vice-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+}
+
+.vice-input {
+    background-color: #0E0B16 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: var(--text-main) !important;
+    font-size: 0.8rem;
+    border-radius: 12px;
+    padding: 0.72rem 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.vice-input::placeholder {
+    color: rgba(152, 146, 168, 0.45);
+    font-weight: 400;
+}
+
+.vice-input:focus {
+    border-color: var(--accent-lilac) !important;
+    box-shadow: 0 0 0 0.2rem rgba(182, 125, 255, 0.2) !important;
+    background-color: #120E1D !important;
+}
+
+.vice-input option {
+    background-color: #161224;
+    color: #FFFFFF;
+}
+
+/* Кнопка в стиле макета: сиреневая с тёмным текстом и закатным ховером */
+.btn-vice {
+    background: var(--accent-lilac);
+    border: none;
+    color: #0E0B16;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    transition: all 0.25s ease;
+}
+
+.btn-vice:hover {
+    background: var(--sunset-grad);
+    color: #0E0B16;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(182, 125, 255, 0.35);
+}
+
+.vice-link {
+    color: var(--accent-lilac);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.vice-link:hover {
+    color: #FDBB9F;
+    text-decoration: underline;
+}
+
+.vice-error-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0 0 0;
+    font-size: 0.7rem;
+    color: #F49AC2;
+}

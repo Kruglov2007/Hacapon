@@ -1,5 +1,91 @@
 {% extends 'hackathons/layout.html' %}
-{% block title %}Форма регистрации{% endblock %}
+
+{% block title %}Регистрация — Hacapon{% endblock %}
+
 {% block content %}
-    <h1>Регистрация</h1>
+<div class="auth-page d-flex align-items-center justify-content-center py-5">
+    <!-- Громкий фоновый заголовок со световым ореолом -->
+    <div class="bg-watermark" aria-hidden="true">HACAPON</div>
+
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-9 col-lg-5">
+
+                <!-- Верхняя навигация в стиле шапки сайта -->
+                <div class="mb-3 d-flex justify-content-between align-items-center px-1">
+                    <a href="{% url 'home' %}" class="vice-link small">
+                        ← На главную
+                    </a>
+                    <span class="vice-subtitle-tag">01 // ДОСТУП К ПЛАТФОРМЕ</span>
+                </div>
+
+                <!-- Карточка-папка в точной цветовой гамме макета -->
+                <div class="folder-card">
+                    <div class="folder-tab">
+                        <span>РЕГИСТРАЦИЯ</span>
+                    </div>
+
+                    <div class="folder-body">
+                        <div class="mb-4">
+                            <h1 class="vice-title mb-2">
+                                Создавай.<br>
+                                <span>Присоединяйся.</span>
+                            </h1>
+                            <p class="small mb-0" style="color: var(--text-muted);">
+                                Единый аккаунт для участия в хакатонах и запуска собственных задач
+                            </p>
+                        </div>
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2 px-3 small" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    <div>! {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}" class="form-label vice-label">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span style="color: var(--accent-lilac);">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.errors %}
+                                        <ul class="vice-error-list">
+                                            {% for error in field.errors %}
+                                                <li>! {{ error }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-vice">
+                                    Зарегистрироваться →
+                                </button>
+                            </div>
+                        </form>
+
+                        <hr class="my-4" style="border-color: rgba(255, 255, 255, 0.08);">
+
+                        <div class="text-center small" style="color: var(--text-muted);">
+                            Уже есть аккаунт?
+                            <a href="{% url 'login' %}" class="vice-link ms-1">Войти в систему</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
