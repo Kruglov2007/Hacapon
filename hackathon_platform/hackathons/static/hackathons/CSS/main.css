@@ -194,3 +194,133 @@ body{
     font-size: 0.7rem;
     color: #F49AC2;
 }
+
+/* 
+   ГЛАВНАЯ СТРАНИЦА шапка+гл. экран
+  */
+html {
+    scroll-behavior: smooth;
+}
+
+.landing-page {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Unbounded', sans-serif;
+    min-height: 100vh;
+}
+
+.landing-navbar {
+    background: rgba(14, 11, 22, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand-logo {
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+}
+
+.brand-logo:hover {
+    color: var(--accent-lilac);
+}
+
+.brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--sunset-grad);
+    display: inline-block;
+}
+
+.nav-anchor {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.nav-anchor:hover {
+    color: var(--text-main);
+}
+
+.btn-vice-outline {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.78rem;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.btn-vice-outline:hover {
+    border-color: var(--accent-lilac);
+    color: var(--accent-lilac);
+}
+
+.hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    background: var(--bg-folder);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.hero-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-lilac);
+}
+
+.hero-about-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.hero-about-text {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 480px;
+}
+
+.hero-media-placeholder {
+    width: 100%;
+    min-height: 340px;
+    border-radius: 24px;
+    background-color: var(--bg-folder);
+    border: 1px solid var(--border-subtle);
+}
+
+.hero-steps-bar {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.step-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-lilac);
+}
+
+.step-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.step-star {
+    color: var(--accent-lilac);
+    font-size: 0.75rem;
+}
