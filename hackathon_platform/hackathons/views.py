@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from .models import Hackathon, Team, User
+from django.contrib.auth import login as auth_login
+from .forms import CustomUserCreationForm
 
 def index(request):
     """Главная страница хакатона (Лендинг) — доступна всем"""
@@ -39,7 +41,17 @@ def register(request):
     """Страница регистрации нового аккаунта"""
     if request.user.is_authenticated:
         return redirect('dashboard') # Если уже вошел — кидаем в кабинет
-    return render(request, 'hackathons/register.html')
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            auth_login(request, user)
+            return redirect('dashboard')
+    else:
+        form = CustomUserCreationForm()
+
+    return render(request, 'hackathons/register.html', {'form': form})
+
 
 
 def login(request):
