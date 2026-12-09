@@ -55,20 +55,22 @@
             </div>
 
             <div class="hero-steps-bar mt-5 pt-4">
-                <div class="row align-items-center text-center text-md-start g-3">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-2">
                         <span class="step-num">01</span>
                         <span class="step-label">СОБЕРИ КОМАНДУ</span>
                     </div>
-                    <div class="col-md-4 d-flex align-items-center justify-content-center gap-3">
-                        <span class="step-star">✦</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="step-num">02</span>
-                            <span class="step-label">ВЫБЕРИ ЗАДАЧУ</span>
-                        </div>
-                        <span class="step-star">✦</span>
+
+                    <span class="step-star">✦</span>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="step-num">02</span>
+                        <span class="step-label">ВЫБЕРИ ЗАДАЧУ</span>
                     </div>
-                    <div class="col-md-4 d-flex align-items-center justify-content-center justify-content-md-end gap-2">
+
+                    <span class="step-star">✦</span>
+
+                    <div class="d-flex align-items-center gap-2">
                         <span class="step-num">03</span>
                         <span class="step-label">СОЗДАЙ ПРОТОТИП</span>
                     </div>
@@ -158,6 +160,82 @@
         </div>
     </section>
 
+        <!-- создать хакатон -->
+    <section class="organizer-section py-5" id="create-hackathon">
+        <div class="container py-lg-3">
+            <div class="organizer-banner">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7">
+                        <div class="organizer-kicker mb-2">02 / ДЛЯ ОРГАНИЗАТОРОВ</div>
+                        <h2 class="organizer-title mb-3">Создай свой хакатон.</h2>
+                        <p class="organizer-desc mb-4">
+                            Опиши задачу, назначь даты и открой регистрацию для участников и команд.
+                        </p>
+                        <button type="button" class="btn btn-organizer">
+                            Создать хакатон <span class="ms-1">↗</span>
+                        </button>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="checklist-block">
+                            <div class="checklist-top d-flex align-items-center justify-content-between pb-3">
+                                <span class="checklist-header">ЧЕК-ЛИСТ ОРГАНИЗАТОРА</span>
+                                <span class="checklist-range">[ 01–03 ]</span>
+                            </div>
+
+                            <ul class="checklist-list mb-0">
+                                <li class="d-flex align-items-center justify-content-between py-3">
+                                    <span class="check-num">01</span>
+                                    <span class="check-text">Укажи даты и формат</span>
+                                </li>
+                                <li class="d-flex align-items-center justify-content-between py-3">
+                                    <span class="check-num">02</span>
+                                    <span class="check-text">Добавь программу</span>
+                                </li>
+                                <li class="d-flex align-items-center justify-content-between pt-3">
+                                    <span class="check-num">03</span>
+                                    <span class="check-text">Открой регистрацию</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- нижняя шапка -->
+    <footer class="landing-footer py-5" id="about">
+        <div class="container">
+            <div class="row g-4 justify-content-between align-items-start">
+                <div class="col-lg-4">
+                    <div class="brand-logo d-flex align-items-center gap-2 mb-3">
+                        <span class="brand-dot"></span>
+                        <span>Hacapon</span>
+                    </div>
+                    <p class="footer-text mb-0">
+                        Платформа для проведения хакатонов, поиска команды и запуска первых технологических прототипов.
+                    </p>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="footer-heading mb-3">РАЗДЕЛЫ</div>
+                    <ul class="list-unstyled footer-links d-flex flex-column gap-2 mb-0">
+                        <li><a href="#hackathons">Хакатоны</a></li>
+                        <li><a href="#create-hackathon">Создать свой хакатон</a></li>
+                        <li><a href="{% url 'registration' %}">Регистрация</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-3 text-lg-end">
+                    <div class="footer-heading mb-3">О НАС И КОНТАКТЫ</div>
+                    <p class="footer-text mb-3">Командный проект Hacapon · 2026</p>
+                    <a href="#top" class="btn btn-to-top">Наверх ⇡</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
 
 </div>

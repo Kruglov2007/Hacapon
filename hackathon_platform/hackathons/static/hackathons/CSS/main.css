@@ -196,7 +196,8 @@ body{
 }
 
 /* 
-   ГЛАВНАЯ СТРАНИЦА шапка+гл. экран
+   ГЛАВНАЯ СТРАНИЦА 
+   шапка
   */
 html {
     scroll-behavior: smooth;
@@ -260,7 +261,7 @@ html {
     border-color: var(--accent-lilac);
     color: var(--accent-lilac);
 }
-
+/* главный экран */
 .hero-pill {
     display: inline-flex;
     align-items: center;
@@ -322,7 +323,8 @@ html {
 
 .step-star {
     color: var(--accent-lilac);
-    font-size: 0.75rem;
+    font-size: 1.15rem;
+    line-height: 1;
 }
 
 /* каталог хакатонов */
@@ -432,3 +434,129 @@ html {
     line-height: 1.6;
     color: var(--text-muted);
 }
+
+/* создай хакатон */
+.organizer-banner {
+    background: var(--sunset-grad);
+    border-radius: 26px;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    color: #0E0B16;
+}
+
+.organizer-kicker {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+}
+
+.organizer-title {
+    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0E0B16;
+}
+
+.organizer-desc {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: rgba(14, 11, 22, 0.82);
+    max-width: 500px;
+}
+
+.btn-organizer {
+    background-color: #0E0B16;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    border: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-organizer:hover {
+    background-color: #161224;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+.checklist-top {
+    border-bottom: 1px solid rgba(14, 11, 22, 0.18);
+}
+
+.checklist-header,
+.checklist-range {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(14, 11, 22, 0.72);
+}
+
+.checklist-list {
+    list-style: none;
+    padding: 0;
+}
+
+.checklist-list li:not(:last-child) {
+    border-bottom: 1px solid rgba(14, 11, 22, 0.15);
+}
+
+.check-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: rgba(14, 11, 22, 0.65);
+}
+
+.check-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0E0B16;
+    text-align: right;
+}
+
+/* нижняя шапка */
+.landing-footer {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.footer-heading {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.footer-text {
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.footer-links a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 0.78rem;
+    transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+    color: var(--accent-lilac);
+}
+
+.btn-to-top {
+    background: var(--bg-folder);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.55rem 1.1rem;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.btn-to-top:hover {
+    border-color: var(--accent-lilac);
+    color: var(--accent-lilac);
+}
+
