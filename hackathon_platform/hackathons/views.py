@@ -5,12 +5,19 @@ from django.contrib.auth import login as auth_login
 from .forms import CustomUserCreationForm
 
 def index(request):
+
     """Главная страница хакатона (Лендинг) — доступна всем"""
-    # Находим активный хакатон, чтобы передать его данные (таймер, треки) на лендинг
-    active_hackathon = Hackathon.objects.filter(status='registration_open').first()
-    
+    hackathons_qs = Hackathon.objects.exclude(status='finished').order_by('start_date')[:3]
+    hackathons_list = list(hackathons_qs)
+
+    main_hackathon = hackathons_list[0] if len(hackathons_list) > 0 else None
+    side_hackathon_1 = hackathons_list[1] if len(hackathons_list) > 1 else None
+    side_hackathon_2 = hackathons_list[2] if len(hackathons_list) > 2 else None
+
     context = {
-        'hackathon': active_hackathon
+        'main_hackathon': main_hackathon,
+        'side_hackathon_1': side_hackathon_1,
+        'side_hackathon_2': side_hackathon_2,
     }
     return render(request, 'hackathons/index.html', context)
 

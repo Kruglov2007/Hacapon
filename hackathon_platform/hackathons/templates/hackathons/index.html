@@ -77,7 +77,88 @@
         </div>
     </section>
 
-    
+        <!-- каталог хакатонов -->
+    <section class="catalog-section py-5" id="hackathons">
+        <div class="container py-lg-3">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+                <div>
+                    <div class="section-kicker mb-2">01 / КАТАЛОГ СОБЫТИЙ</div>
+                    <h2 class="section-title mb-2">Ближайшие хакатоны</h2>
+                    <p class="section-subtitle mb-0">Выбери задачу, которую хочется решить.</p>
+                </div>
+                <span class="catalog-badge">АКТУАЛЬНЫЕ СОБЫТИЯ</span>
+            </div>
+
+            <div class="row g-4 align-items-stretch">
+                <!-- Большая карточка -->
+                <div class="col-lg-7">
+                    <article class="hack-card hack-card-lg h-100 d-flex flex-column justify-content-between">
+                        <div class="hack-media-placeholder hack-media-lg mb-4"></div>
+
+                        {% if main_hackathon %}
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                    <span class="hack-tag">
+                                        {% if main_hackathon.tracks.first %}
+                                            {{ main_hackathon.tracks.first.title }}
+                                        {% else %}
+                                            {{ main_hackathon.get_status_display }}
+                                        {% endif %}
+                                    </span>
+                                    <span class="hack-date">
+                                        {{ main_hackathon.start_date|date:"d M" }} – {{ main_hackathon.end_date|date:"d M Y" }}
+                                    </span>
+                                </div>
+                                <h3 class="hack-card-title mb-2">{{ main_hackathon.title }}</h3>
+                                <p class="hack-card-desc mb-0">{{ main_hackathon.description|truncatechars:140 }}</p>
+                            </div>
+                        {% else %}
+                            <div class="hack-empty-slot"></div>
+                        {% endif %}
+                    </article>
+                </div>
+
+                <!-- Правая колонка -->
+                <div class="col-lg-5 d-flex flex-column gap-4">
+                    <!-- Карточка 2 -->
+                    <article class="hack-card hack-card-sm flex-fill d-flex flex-column justify-content-between">
+                        <div class="hack-media-placeholder hack-media-sm mb-3"></div>
+
+                        {% if side_hackathon_1 %}
+                            <div>
+                                <div class="hack-date mb-1">
+                                    {{ side_hackathon_1.start_date|date:"d M" }} – {{ side_hackathon_1.end_date|date:"d M Y" }} · {{ side_hackathon_1.get_status_display }}
+                                </div>
+                                <h3 class="hack-card-title-sm mb-1">{{ side_hackathon_1.title }}</h3>
+                                <p class="hack-card-desc mb-0">{{ side_hackathon_1.description|truncatechars:90 }}</p>
+                            </div>
+                        {% else %}
+                            <div class="hack-empty-slot-sm"></div>
+                        {% endif %}
+                    </article>
+
+                    <!-- Карточка 3 -->
+                    <article class="hack-card hack-card-sm flex-fill d-flex flex-column justify-content-between">
+                        <div class="hack-media-placeholder hack-media-sm mb-3"></div>
+
+                        {% if side_hackathon_2 %}
+                            <div>
+                                <div class="hack-date mb-1">
+                                    {{ side_hackathon_2.start_date|date:"d M" }} – {{ side_hackathon_2.end_date|date:"d M Y" }} · {{ side_hackathon_2.get_status_display }}
+                                </div>
+                                <h3 class="hack-card-title-sm mb-1">{{ side_hackathon_2.title }}</h3>
+                                <p class="hack-card-desc mb-0">{{ side_hackathon_2.description|truncatechars:90 }}</p>
+                            </div>
+                        {% else %}
+                            <div class="hack-empty-slot-sm"></div>
+                        {% endif %}
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
 
 </div>
 {% endblock %}

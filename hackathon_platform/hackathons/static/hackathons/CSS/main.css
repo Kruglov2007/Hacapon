@@ -324,3 +324,111 @@ html {
     color: var(--accent-lilac);
     font-size: 0.75rem;
 }
+
+/* каталог хакатонов */
+.section-kicker {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent-lilac);
+}
+
+.section-title {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.section-subtitle {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.catalog-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-folder);
+}
+
+.hack-card {
+    background-color: var(--bg-folder);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 1.4rem;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.hack-card:hover {
+    border-color: rgba(182, 125, 255, 0.35);
+    transform: translateY(-2px);
+}
+
+.hack-media-placeholder {
+    width: 100%;
+    border-radius: 14px;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-subtle);
+}
+
+.hack-media-lg {
+    min-height: 230px;
+}
+
+.hack-media-sm {
+    min-height: 95px;
+}
+
+.hack-empty-slot {
+    min-height: 110px;
+    border-radius: 12px;
+    background-color: var(--bg-dark);
+}
+
+.hack-empty-slot-sm {
+    min-height: 75px;
+    border-radius: 12px;
+    background-color: var(--bg-dark);
+}
+
+.hack-tag {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: rgba(182, 125, 255, 0.14);
+    color: var(--accent-lilac);
+    border: 1px solid rgba(182, 125, 255, 0.25);
+}
+
+.hack-date {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.hack-card-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.hack-card-title-sm {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.hack-card-desc {
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
