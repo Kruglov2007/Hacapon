@@ -38,6 +38,9 @@ class User(AbstractUser):
     skills = models.JSONField(default=list, blank=True)  # ['React', 'Django']
     github_url = models.URLField(max_length=500, null=True, blank=True)
     bio = models.TextField(max_length=1000, null=True, blank=True)
+    class Meta:
+        verbose_name = "Пользователь"
+        verbose_name_plural = "Пользователи"
 
 
 # 2. Модель Хакатона
@@ -62,6 +65,9 @@ class Hackathon(models.Model):
 
     def __str__(self) -> str:
         return self.title
+    class Meta:
+        verbose_name = "Хакатон"
+        verbose_name_plural = "Хакатоны"
 
 
 # 3. Треки (Номинации)
@@ -76,6 +82,9 @@ class Track(models.Model):
 
     def __str__(self) -> str:
         return f"{self.hackathon.title} — {self.title}"
+    class Meta:
+        verbose_name = "Трек"
+        verbose_name_plural = "Треки"
 
 
 # 4. Команды
@@ -104,6 +113,8 @@ class Team(models.Model):
     is_checked_in = models.BooleanField(default=False)
 
     class Meta:
+        verbose_name = "Команда"
+        verbose_name_plural = "Команды"
         constraints = [
             models.UniqueConstraint(
                 fields=["hackathon", "name"],
@@ -157,6 +168,8 @@ class JoinRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "Заявка на вступление"
+        verbose_name_plural = "Заявки на вступление"
         constraints = [
             models.UniqueConstraint(
                 fields=["sender", "team"],
@@ -166,4 +179,4 @@ class JoinRequest(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"{self.sender.username} -> {self.team.name} [{self.get_status_display()}]"
+        return f"{self.sender.username} -> {self.team.name} [{self.get_status_display()}]" # type: ignore
