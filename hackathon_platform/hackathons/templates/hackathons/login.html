@@ -1,5 +1,83 @@
 {% extends 'hackathons/layout.html' %}
-{% block title %}Вход в аккаунт{% endblock %}
+{% block title %}Вход — Hacapon{% endblock %}
+
 {% block content %}
-    <h1>Вход в аккаунт</h1>
+<div class="auth-page d-flex align-items-center justify-content-center py-5">
+    <div class="bg-watermark" aria-hidden="true">HACAPON</div>
+
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-9 col-lg-5">
+                <div class="mb-3 d-flex justify-content-between align-items-center px-1">
+                    <a href="{% url 'home' %}" class="vice-link small">← На главную</a>
+                    <span class="vice-subtitle-tag">01 // ДОСТУП К ПЛАТФОРМЕ</span>
+                </div>
+
+                <div class="folder-card">
+                    <div class="folder-tab">
+                        <span>ВХОД</span>
+                    </div>
+
+                    <div class="folder-body">
+                        <div class="mb-4">
+                            <h1 class="vice-title mb-2">
+                                С возвращением.<br>
+                                <span>Продолжай создавать.</span>
+                            </h1>
+                            <p class="small mb-0" style="color: var(--text-muted);">
+                                Войди, чтобы участвовать в хакатонах и работать над своими проектами
+                            </p>
+                        </div>
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2 px-3 small" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    <div>! {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}" class="form-label vice-label">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span style="color: var(--accent-lilac);">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.errors %}
+                                        <ul class="vice-error-list">
+                                            {% for error in field.errors %}
+                                                <li>! {{ error }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-vice">
+                                    Войти в систему →
+                                </button>
+                            </div>
+                        </form>
+
+                        <hr class="my-4" style="border-color: rgba(255, 255, 255, 0.08);">
+
+                        <div class="text-center small" style="color: var(--text-muted);">
+                            Ещё нет аккаунта?
+                            <a href="{% url 'registration' %}" class="vice-link ms-1">Зарегистрироваться</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

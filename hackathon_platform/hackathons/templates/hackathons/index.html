@@ -1,4 +1,5 @@
 {% extends 'hackathons/layout.html' %}
+{% load static %}
 {% block title %}Hacapon — Платформа для хакатонов{% endblock %}
 
 {% block content %}
@@ -50,7 +51,7 @@
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="hero-media-placeholder"></div>
+                    <div class="hero-media-placeholder"><img src="{% static 'hackathons/img/StartPhoto.jpg' %}" alt="Иллюстрация к хакатонам" class="img-fluid"></div>
                 </div>
             </div>
 

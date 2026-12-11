@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from .models import Hackathon, Team, User
 from django.contrib.auth import login as auth_login
-from .forms import CustomUserCreationForm
+from .forms import CustomAuthenticationForm, CustomUserCreationForm
 
 def index(request):
 
@@ -65,4 +65,11 @@ def login(request):
     """Страница входа в систему"""
     if request.user.is_authenticated:
         return redirect('dashboard') # Если уже вошел — кидаем в кабинет
-    return render(request, 'hackathons/login.html')
+    form = CustomAuthenticationForm(
+        request,
+        data=request.POST if request.method == 'POST' else None,
+    )
+    if request.method == 'POST' and form.is_valid():
+        auth_login(request, form.get_user())
+        return redirect('dashboard')
+    return render(request, 'hackathons/login.html', {'form': form})

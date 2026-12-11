@@ -298,10 +298,19 @@ html {
 
 .hero-media-placeholder {
     width: 100%;
+    height: 340px;
     min-height: 340px;
     border-radius: 24px;
     background-color: var(--bg-folder);
     border: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+
+.hero-media-placeholder img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .hero-steps-bar {

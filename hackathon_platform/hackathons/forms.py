@@ -1,6 +1,22 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from .models import User
+
+
+class CustomAuthenticationForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Никнейм"
+        self.fields["username"].widget.attrs.update({
+            "class": "form-control vice-input",
+            "placeholder": "Ваш никнейм",
+            "autofocus": True,
+        })
+        self.fields["password"].label = "Пароль"
+        self.fields["password"].widget.attrs.update({
+            "class": "form-control vice-input",
+            "placeholder": "Введите пароль",
+        })
 
 
 class CustomUserCreationForm(UserCreationForm):
