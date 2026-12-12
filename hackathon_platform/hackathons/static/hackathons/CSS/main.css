@@ -787,3 +787,90 @@ html {
 }
 
 }
+
+.search-panel {
+    background: var(--bg-folder);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 1.15rem;
+}
+
+.search-panel input[type="date"] {
+    color-scheme: dark;
+}
+
+.folder-card {
+    position: relative;
+    padding-top: 10px;
+    filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.75));
+}
+
+.folder-card::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 14px;
+    right: 14px;
+    height: 44px;
+    background: linear-gradient(135deg, rgba(182, 125, 255, 0.28), rgba(244, 154, 194, 0.18));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px 16px 0 0;
+    z-index: 0;
+}
+
+.folder-tab {
+    background: linear-gradient(180deg, #211B36 0%, #161224 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.folder-tab::after {
+    background: linear-gradient(180deg, #211B36 0%, #161224 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.folder-body {
+    background: linear-gradient(165deg, #1D1730 0%, #141021 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.14),
+        inset 0 -10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hack-slide-card {
+    background: linear-gradient(165deg, #1E1832 0%, #141021 100%);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.14),
+        0 18px 36px rgba(0, 0, 0, 0.55);
+}
+
+.hack-slide-card::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    width: 38%;
+    height: 12px;
+    background: #1E1832;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px 10px 0 0;
+}
+
+.hack-slide-card:nth-child(odd) {
+    border-top-left-radius: 4px;
+}
+
+.hack-slide-card:nth-child(odd)::before {
+    left: -1px;
+}
+
+.hack-slide-card:nth-child(even) {
+    border-top-right-radius: 4px;
+}
+
+.hack-slide-card:nth-child(even)::before {
+    right: -1px;
+}

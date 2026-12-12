@@ -58,7 +58,7 @@
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="hero-media-placeholder"><img src="{% static 'hackathons/img/StartPhoto.jpg' %}" alt="Иллюстрация к хакатонам" class="img-fluid"></div>
+                    <div class="hero-media-placeholder"><img src="{% static 'hackathons/img/palms.jpg' %}" alt="Иллюстрация к хакатонам" class="img-fluid"></div>
                 </div>
             </div>
 
@@ -88,6 +88,7 @@
     </section>
 
                 <!-- каталог хакатонов (карусель) -->
+        <!-- каталог хакатонов (карусель) -->
     <section class="catalog-section py-5" id="hackathons">
         <div class="container py-lg-3">
             <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
@@ -102,6 +103,70 @@
                     <button type="button" class="carousel-nav-btn" id="hackNextBtn" aria-label="Следующий хакатон">→</button>
                 </div>
             </div>
+
+            <form method="get" action="#hackathons" class="search-panel mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label for="searchQuery" class="form-label vice-label">Название или описание</label>
+                        <input
+                            type="text"
+                            id="searchQuery"
+                            name="q"
+                            value="{{ q }}"
+                            class="form-control vice-input"
+                            placeholder="Поиск по ключевым словам..."
+                        >
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="searchStatus" class="form-label vice-label">Статус</label>
+                        <select id="searchStatus" name="status" class="form-select vice-input">
+                            <option value="">Все статусы</option>
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="searchTrack" class="form-label vice-label">Трек</label>
+                        <input
+                            type="text"
+                            id="searchTrack"
+                            name="track"
+                            list="tracksOptions"
+                            value="{{ selected_track }}"
+                            class="form-control vice-input"
+                            placeholder="Например: AI"
+                        >
+                        <datalist id="tracksOptions">
+                            {% for tr in tracks_list %}
+                                <option value="{{ tr }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="col-12 col-md-4 col-lg-2">
+                        <label for="searchDate" class="form-label vice-label">Дата</label>
+                        <input
+                            type="date"
+                            id="searchDate"
+                            name="date"
+                            value="{{ selected_date }}"
+                            class="form-control vice-input"
+                        >
+                    </div>
+
+                    <div class="col-12 col-lg-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-vice w-100 py-2">Найти</button>
+                        {% if is_filtered %}
+                            <a href="{% url 'home' %}#hackathons" class="btn btn-vice-outline px-3 py-2" title="Сбросить">✕</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            <div class="hack-carousel-viewport" id="hackCarousel">
 
             <div class="hack-carousel-viewport" id="hackCarousel">
                 <div class="hack-carousel-track" id="hackTrack">
@@ -139,7 +204,7 @@
                         {% endfor %}
                     {% endif %}
 
-                    {% if hackathons|length < 5 %}
+                    {% if not is_filtered and hackathons|length < 5 %}
                         <article class="hack-slide-card">
                             <div class="hack-slide-cover cover-sunset">
                                 <span class="hack-slide-num">01</span>
@@ -240,8 +305,16 @@
                             </div>
                         </article>
                     {% endif %}
-                </div>
+                
 
+                                    {% if is_filtered and not hackathons %}
+                        <div class="text-center py-5 w-100">
+                            <p class="section-subtitle mb-3">По вашему запросу хакатоны не найдены.</p>
+                            <a href="{% url 'home' %}#hackathons" class="btn btn-vice-outline btn-sm px-3 py-2">Сбросить фильтры</a>
+                        </div>
+                    {% endif %}
+
+                    </div>
                 <div class="carousel-dots d-flex justify-content-center gap-2 mt-4" id="hackDots"></div>
             </div>
         </div>
