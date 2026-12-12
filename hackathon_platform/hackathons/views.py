@@ -5,9 +5,8 @@ from django.contrib.auth import login as auth_login
 from .forms import CustomAuthenticationForm, CustomUserCreationForm
 
 def index(request):
-
-    """Главная страница хакатона (Лендинг) — доступна всем"""
-    hackathons_qs = Hackathon.objects.exclude(status='finished').order_by('start_date')[:3]
+    """Главная страница хакатона - доступна всем"""
+    hackathons_qs = Hackathon.objects.exclude(status='finished').order_by('start_date')[:8]
     hackathons_list = list(hackathons_qs)
 
     main_hackathon = hackathons_list[0] if len(hackathons_list) > 0 else None
@@ -15,6 +14,7 @@ def index(request):
     side_hackathon_2 = hackathons_list[2] if len(hackathons_list) > 2 else None
 
     context = {
+        'hackathons': hackathons_list,
         'main_hackathon': main_hackathon,
         'side_hackathon_1': side_hackathon_1,
         'side_hackathon_2': side_hackathon_2,
