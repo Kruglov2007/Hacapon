@@ -25,7 +25,7 @@ def index(request):
 @login_required(login_url='login')
 def dashboard(request):
     """
-    Объединенный Личный кабинет — доступен только после входа.
+    Объединенный Личный кабинет - доступен только после входа.
     Здесь отображается профиль, управление командой и статус проекта.
     """
     user = request.user
@@ -47,7 +47,7 @@ def dashboard(request):
 def register(request):
     """Страница регистрации нового аккаунта"""
     if request.user.is_authenticated:
-        return redirect('dashboard') # Если уже вошел — кидаем в кабинет
+        return redirect('dashboard') # Если уже вошел - кидаем в кабинет
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
