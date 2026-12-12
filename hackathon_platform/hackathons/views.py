@@ -1,13 +1,39 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from .models import Hackathon, Team, User
+from django.db.models import Q
+from .models import Hackathon, Team, User, Track
 from django.contrib.auth import login as auth_login
 from .forms import CustomAuthenticationForm, CustomUserCreationForm
 
 def index(request):
-    """Главная страница хакатона - доступна всем"""
-    hackathons_qs = Hackathon.objects.exclude(status='finished').order_by('start_date')[:8]
-    hackathons_list = list(hackathons_qs)
+    """Главная страница хакатона (Лендинг) — доступна всем"""
+    q = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+    date = request.GET.get('date', '').strip()
+    track = request.GET.get('track', '').strip()
+
+    is_filtered = bool(q or status or date or track)
+
+    if is_filtered:
+        hackathons_qs = Hackathon.objects.all().order_by('start_date')
+    else:
+        hackathons_qs = Hackathon.objects.exclude(status='finished').order_by('start_date')
+
+    if q:
+        hackathons_qs = hackathons_qs.filter(
+            Q(title__icontains=q) | Q(description__icontains=q)
+        )
+    if status:
+        hackathons_qs = hackathons_qs.filter(status=status)
+    if date:
+        hackathons_qs = hackathons_qs.filter(
+            Q(start_date__date=date) | (Q(start_date__date__lte=date) & Q(end_date__date__gte=date))
+        )
+    if track:
+        hackathons_qs = hackathons_qs.filter(tracks__title__icontains=track)
+
+    hackathons_list = list(hackathons_qs.distinct()[:12])
+    tracks_list = Track.objects.values_list('title', flat=True).distinct()
 
     main_hackathon = hackathons_list[0] if len(hackathons_list) > 0 else None
     side_hackathon_1 = hackathons_list[1] if len(hackathons_list) > 1 else None
@@ -18,9 +44,15 @@ def index(request):
         'main_hackathon': main_hackathon,
         'side_hackathon_1': side_hackathon_1,
         'side_hackathon_2': side_hackathon_2,
+        'status_choices': Hackathon.STATUS_CHOICES,
+        'tracks_list': tracks_list,
+        'q': q,
+        'selected_status': status,
+        'selected_date': date,
+        'selected_track': track,
+        'is_filtered': is_filtered,
     }
     return render(request, 'hackathons/index.html', context)
-
 
 @login_required(login_url='login')
 def dashboard(request):
