@@ -62,3 +62,32 @@ class CustomUserCreationForm(UserCreationForm):
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError("Пользователь с таким email уже зарегистрирован.")
         return email
+
+class UserProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ("username", "first_name", "specialization", "github_url", "bio")
+        labels = {
+            "username": "Никнейм",
+            "first_name": "Имя и фамилия",
+            "specialization": "Специализация",
+            "github_url": "Ссылка на GitHub",
+            "bio": "О себе",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        placeholders = {
+            "username": "Ваш никнейм",
+            "first_name": "Иван Иванов",
+            "github_url": "https://github.com",
+            "bio": "Расскажите о своём стеке, опыте в хакатонах и интересах...",
+        }
+        for field_name, field in self.fields.items():
+            if field_name == "specialization":
+                field.widget.attrs["class"] = "form-select vice-input"
+            else:
+                field.widget.attrs["class"] = "form-control vice-input"
+            if field_name in placeholders:
+                field.widget.attrs["placeholder"] = placeholders[field_name]
+        self.fields["bio"].widget.attrs["rows"] = 3

@@ -569,3 +569,89 @@ html {
     color: var(--accent-lilac);
 }
 
+
+
+                /*ЛК ПРОФИЛЬ*/
+.profile-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    background: var(--sunset-grad);
+    color: #0E0B16;
+    font-size: 2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.profile-bio {
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 680px;
+}
+
+.spec-badge {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+}
+
+.skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 10px;
+    background: #0E0B16;
+    border: 1px solid rgba(182, 125, 255, 0.3);
+    font-size: 0.72rem;
+    color: var(--text-main);
+}
+
+.skill-remove-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.skill-remove-btn:hover {
+    color: #F49AC2;
+}
+
+.alert-vice-success {
+    background: rgba(182, 125, 255, 0.12);
+    border: 1px solid rgba(182, 125, 255, 0.35);
+    color: var(--accent-lilac);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem;
+}
+
+.btn-danger-outline {
+    background: transparent;
+    border: 1px solid rgba(244, 154, 194, 0.35);
+    color: #F49AC2;
+    font-size: 0.75rem;
+    border-radius: 10px;
+    padding: 0.45rem 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.btn-danger-outline:hover {
+    background: rgba(244, 154, 194, 0.15);
+    color: #FFFFFF;
+}
+
