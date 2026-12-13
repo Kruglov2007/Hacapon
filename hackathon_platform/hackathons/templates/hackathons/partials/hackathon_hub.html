@@ -1,0 +1,279 @@
+<div id="hackathon-hub" class="folder-card">
+    <div class="folder-tab">
+        <span>HACKATHONS // КОМАНДЫ И ВОПРОСЫ</span>
+    </div>
+
+    <div class="folder-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div>
+                <div class="section-kicker mb-1">УЧАСТИЕ В СОБЫТИЯХ</div>
+                <h2 class="vice-title mb-0">Мои <span>хакатоны</span> и команды</h2>
+            </div>
+
+                    {% if user_regs %}
+             <div class="d-flex flex-wrap gap-2">
+                 {% for reg in user_regs %}
+                     <button type="button"
+                             hx-get="{% url 'switch_hackathon' reg.hackathon.id %}"
+                             hx-target="#hackathon-hub"
+                             hx-swap="outerHTML"
+                             class="btn btn-sm {% if selected_hackathon and selected_hackathon.id == reg.hackathon.id %}btn-vice{% else %}btn-vice-outline{% endif %} px-3 py-1">
+                         {{ reg.hackathon.title }}
+                     </button>
+                 {% endfor %}
+             </div>
+         {% endif %}
+
+        </div>
+
+        {% if hub_msg %}
+            <div class="alert py-2 px-3 mb-4 small" style="background: rgba(182, 125, 255, 0.14); border: 1px solid var(--accent-lilac); color: #fff; border-radius: 12px;">
+                {{ hub_msg }}
+            </div>
+        {% endif %}
+
+        {% if hub_error %}
+            <div class="alert py-2 px-3 mb-4 small" style="background: rgba(244, 154, 194, 0.14); border: 1px solid #f49ac2; color: #fff; border-radius: 12px;">
+                {{ hub_error }}
+            </div>
+        {% endif %}
+
+        {% if not selected_hackathon %}
+            <div class="text-center py-4">
+                <p class="small mb-3" style="color: var(--text-muted);">
+                    Вы ещё не выбрали ни одного хакатона. Перейдите в каталог на главной и нажмите «Участвовать».
+                </p>
+                <a href="{% url 'home' %}#hackathons" class="btn btn-vice btn-sm px-4 py-2">Выбрать хакатон ↗</a>
+            </div>
+
+        {% elif not current_reg %}
+            <!-- Анкета регистрации на выбранный хакатон -->
+            <div class="p-4 rounded-4" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h3 class="h5 mb-0 text-white">Заявка на участие: <span style="color: var(--accent-lilac);">{{ selected_hackathon.title }}</span></h3>
+                    <span class="hack-tag">{{ selected_hackathon.get_status_display }}</span>
+                </div>
+                <p class="small mb-4" style="color: var(--text-muted);">{{ selected_hackathon.description|truncatechars:180 }}</p>
+
+                <form hx-post="{% url 'register_hackathon' %}" hx-target="#hackathon-hub" hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <input type="hidden" name="hackathon_id" value="{{ selected_hackathon.id }}">
+
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label vice-label">Выберите трек (номинацию)</label>
+                            <select name="track_id" class="form-select vice-input">
+                                <option value="">Без привязки к треку</option>
+                                {% for tr in selected_hackathon.tracks.all %}
+                                    <option value="{{ tr.id }}">{{ tr.title }} ({{ tr.prize_pool }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label vice-label">Ваша роль и стек на хакатоне</label>
+                            <input type="text" name="about_role" class="form-control vice-input"
+                                   placeholder="Например: Backend (Django) / ищу дизайнера"
+                                   value="{{ user.get_specialization_display|default:'' }}">
+                        </div>
+
+                        <div class="col-md-2 d-grid">
+                            <button type="submit" class="btn btn-vice py-2">Участвовать →</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        {% else %}
+            <!-- Меню команд и вопросов после регистрации на хакатон -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-3" style="border-bottom: 1px solid var(--border-subtle);">
+                <div>
+                    <span class="hack-tag me-2">ВЫ УЧАСТВУЕТЕ</span>
+                    <strong class="text-white">{{ selected_hackathon.title }}</strong>
+                    {% if current_reg.track %}
+                        <span class="small ms-2" style="color: var(--text-muted);">· Трек: {{ current_reg.track.title }}</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'home' %}#hackathons" class="vice-link small">+ Выбрать ещё хакатон</a>
+            </div>
+
+            {% if user_team %}
+                <!-- Пользователь уже в команде -->
+                <div class="p-4 rounded-4 mb-4" style="background: #0E0B16; border: 1px solid rgba(182, 125, 255, 0.35);">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                        <div>
+                            <div class="vice-subtitle-tag mb-1" style="color: var(--accent-lilac);">ВАША КОМАНДА</div>
+                            <h3 class="h4 mb-0 text-white">{{ user_team.name }}</h3>
+                        </div>
+                        <div class="px-3 py-2 rounded-3" style="background: #161224; border: 1px dashed var(--accent-lilac);">
+                            <span class="small me-2" style="color: var(--text-muted);">6-значный пароль для входа:</span>
+                            <strong class="text-white" style="letter-spacing: 0.15em;">{{ user_team.invite_code }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small mb-2" style="color: var(--text-muted);">Участники ({{ user_team.members.count }}/5):</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for member in user_team.members.all %}
+                                <span class="hack-tag">
+                                    {{ member.username }}{% if member.id == user_team.leader_id %} ★ Капитан{% endif %}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if incoming_requests %}
+                        <div class="mt-4 pt-3" style="border-top: 1px solid var(--border-subtle);">
+                            <div class="small fw-semibold mb-2" style="color: var(--accent-lilac);">Входящие заявки на вступление:</div>
+                            <div class="d-flex flex-column gap-2">
+                                {% for req in incoming_requests %}
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded-3" style="background: #161224;">
+                                        <div class="small">
+                                            <strong class="text-white">{{ req.sender.username }}</strong>
+                                            {% if req.sender.specialization %}<span style="color: var(--text-muted);"> · {{ req.sender.get_specialization_display }}</span>{% endif %}
+                                            {% if req.message %}<div class="text-white-50 mt-1">«{{ req.message }}»</div>{% endif %}
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <form hx-post="{% url 'handle_join_request' req.id 'accept' %}" hx-target="#hackathon-hub" hx-swap="outerHTML">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-vice btn-sm px-3">Принять</button>
+                                            </form>
+                                            <form hx-post="{% url 'handle_join_request' req.id 'reject' %}" hx-target="#hackathon-hub" hx-swap="outerHTML">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-vice-outline btn-sm px-3">Отклонить</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+            {% else %}
+                <!-- Пользователь ещё без команды -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                            <div class="vice-subtitle-tag mb-2" style="color: var(--accent-lilac);">01 / СОЗДАТЬ КОМАНДУ</div>
+                            <form hx-post="{% url 'create_team' %}" hx-target="#hackathon-hub" hx-swap="outerHTML">
+                                {% csrf_token %}
+                                <input type="hidden" name="hackathon_id" value="{{ selected_hackathon.id }}">
+                                <div class="mb-2">
+                                    <input type="text" name="team_name" class="form-control vice-input" placeholder="Название вашей команды" required>
+                                </div>
+                                                               <div class="d-flex gap-2">
+                                    <select name="track_id" class="form-select vice-input">
+                                        <option value="">Выберите трек...</option>
+                                        {% for tr in selected_hackathon.tracks.all %}
+                                            <option value="{{ tr.id }}">{{ tr.title }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-vice px-4">Создать</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                            <div class="vice-subtitle-tag mb-2" style="color: var(--accent-lilac);">02 / ВСТУПИТЬ ПО 6-ЗНАЧНОМУ ПАРОЛЮ</div>
+                            <p class="small mb-2" style="color: var(--text-muted);">Введите код, который сгенерировался у капитана команды:</p>
+                            <form hx-post="{% url 'join_team_by_code' %}" hx-target="#hackathon-hub" hx-swap="outerHTML" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="hackathon_id" value="{{ selected_hackathon.id }}">
+                                <input type="text" name="invite_code" maxlength="6" class="form-control vice-input text-uppercase" placeholder="A7K9P2" required>
+                                <button type="submit" class="btn btn-vice-outline px-4">Войти</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="row g-3 mb-4">
+                <div class="col-lg-6">
+                    <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                        <div class="vice-subtitle-tag mb-3" style="color: var(--accent-lilac);">КОМАНДЫ ХАКАТОНА (ИЩУТ УЧАСТНИКОВ)</div>
+                        {% if open_teams %}
+                            <div class="d-flex flex-column gap-2">
+                                {% for tm in open_teams %}
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded-3" style="background: #161224;">
+                                        <div class="small">
+                                            <strong class="text-white">{{ tm.name }}</strong>
+                                            <span class="badge bg-secondary ms-1">{{ tm.members.count }}/5</span>
+                                            <div style="color: var(--text-muted);">Капитан: {{ tm.leader.username }}{% if tm.track %} · {{ tm.track.title }}{% endif %}</div>
+                                        </div>
+                                        {% if not user_team %}
+                                            <form hx-post="{% url 'send_join_request' tm.id %}" hx-target="#hackathon-hub" hx-swap="outerHTML">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-vice-outline btn-sm px-3">Подать заявку</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="small mb-0" style="color: var(--text-muted);">Пока нет других открытых команд — создайте свою первым!</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                        <div class="vice-subtitle-tag mb-3" style="color: var(--accent-lilac);">СВОБОДНЫЕ УЧАСТНИКИ (ОДИНОЧКИ)</div>
+                        {% if solo_participants %}
+                            <div class="d-flex flex-column gap-2">
+                                {% for solo in solo_participants %}
+                                    <div class="p-2 rounded-3 small" style="background: #161224;">
+                                        <div class="d-flex justify-content-between">
+                                            <strong class="text-white">{{ solo.user.username }}</strong>
+                                            {% if solo.user.specialization %}
+                                                <span class="hack-tag">{{ solo.user.get_specialization_display }}</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if solo.about_role %}<div class="text-white-50 mt-1">{{ solo.about_role }}</div>{% endif %}
+                                        {% if solo.user.skills %}<div style="color: var(--text-muted);">Навыки: {{ solo.user.skills|join:", " }}</div>{% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="small mb-0" style="color: var(--text-muted);">Свободных участников пока нет.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-4" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                <div class="vice-subtitle-tag mb-2" style="color: var(--accent-lilac);">ВОПРОСЫ ОРГАНИЗАТОРАМ ХАКАТОНА</div>
+                <form hx-post="{% url 'ask_organizer_question' %}" hx-target="#hackathon-hub" hx-swap="outerHTML" class="d-flex flex-column flex-md-row gap-2 mb-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="hackathon_id" value="{{ selected_hackathon.id }}">
+                    <input type="text" name="question_text" class="form-control vice-input" placeholder="Задайте вопрос организаторам по регламенту, трекам или призам..." required>
+                    <button type="submit" class="btn btn-vice px-4 text-nowrap">Задать вопрос</button>
+                </form>
+
+                {% if questions %}
+                    <div class="d-flex flex-column gap-2">
+                        {% for q_item in questions %}
+                            <div class="p-2 rounded-3 small" style="background: #161224;">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <strong class="text-white">{{ q_item.user.username }}</strong>
+                                    <span style="color: var(--text-muted);">{{ q_item.created_at|date:"d.m.Y H:i" }}</span>
+                                </div>
+                                <div class="text-white-50">{{ q_item.question_text }}</div>
+                                {% if q_item.answer_text %}
+                                    <div class="mt-2 pt-2" style="border-top: 1px solid var(--border-subtle); color: var(--accent-lilac);">
+                                        <strong>Ответ организатора:</strong> {{ q_item.answer_text }}
+                                    </div>
+                                {% else %}
+                                    <div class="mt-1" style="color: var(--text-muted); font-size: 0.75rem;">Ожидает ответа организатора</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+

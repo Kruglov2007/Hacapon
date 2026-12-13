@@ -195,7 +195,7 @@
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between pt-2">
                                         <span class="hack-date">Дедлайн: {{ item.registration_deadline|date:"d.m.Y" }}</span>
-                                        <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">
+                                        <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}?hackathon={{ item.id }}#hackathon-hub-section{% else %}{% url 'login' %}?next={% url 'dashboard' %}%3Fhackathon={{ item.id }}{% endif %}" class="vice-link small">
                                             Участвовать ↗
                                         </a>
                                     </div>
