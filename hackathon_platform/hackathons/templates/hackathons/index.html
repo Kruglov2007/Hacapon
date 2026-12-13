@@ -320,6 +320,46 @@
         </div>
     </section>
 
+    <!-- результаты завершённых хакатонов -->
+    {% if finished_hackathons %}
+    <section class="py-5" id="results">
+        <div class="container py-lg-2">
+            <div class="mb-4">
+                <div class="section-kicker mb-2">ИТОГИ И ПОБЕДИТЕЛИ</div>
+                <h2 class="section-title mb-2">Результаты хакатонов</h2>
+                <p class="section-subtitle mb-0">Команды-призёры прошедших соревнований.</p>
+            </div>
+
+            <div class="row g-4">
+                {% for fin in finished_hackathons %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="p-4 rounded-4 h-100" style="background: var(--bg-folder); border: 1px solid var(--border-subtle);">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="hack-tag">ЗАВЕРШЕН</span>
+                                <span class="hack-date">{{ fin.end_date|date:"d.m.Y" }}</span>
+                            </div>
+                            <h3 class="h5 text-white mb-3">{{ fin.title }}</h3>
+
+                            <div class="d-flex flex-column gap-2">
+                                {% for tm in fin.teams.all %}
+                                    {% if tm.place %}
+                                        <div class="p-2 px-3 rounded-3 d-flex justify-content-between align-items-center" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                                            <div>
+                                                <strong class="text-white small">{{ tm.name }}</strong>
+                                                <div class="small" style="color: var(--text-muted); font-size: 0.75rem;">Капитан: {{ tm.leader.username }}</div>
+                                            </div>
+                                            <span class="hack-tag">{{ tm.place }} место</span>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
 
         <!-- создать хакатон -->

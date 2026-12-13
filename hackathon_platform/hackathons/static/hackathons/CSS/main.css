@@ -1061,3 +1061,11 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     display: none;
 }
 
+.folder-card::before {
+    display: none;
+}
+
+.folder-tab {
+    margin-bottom: -1px;
+    z-index: 2;
+}

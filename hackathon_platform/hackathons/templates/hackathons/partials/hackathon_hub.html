@@ -10,20 +10,19 @@
                 <h2 class="vice-title mb-0">Мои <span>хакатоны</span> и команды</h2>
             </div>
 
-                    {% if user_regs %}
-             <div class="d-flex flex-wrap gap-2">
-                 {% for reg in user_regs %}
-                     <button type="button"
-                             hx-get="{% url 'switch_hackathon' reg.hackathon.id %}"
-                             hx-target="#hackathon-hub"
-                             hx-swap="outerHTML"
-                             class="btn btn-sm {% if selected_hackathon and selected_hackathon.id == reg.hackathon.id %}btn-vice{% else %}btn-vice-outline{% endif %} px-3 py-1">
-                         {{ reg.hackathon.title }}
-                     </button>
-                 {% endfor %}
-             </div>
-         {% endif %}
-
+            {% if user_regs %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for reg in user_regs %}
+                        <button type="button"
+                                hx-get="{% url 'switch_hackathon' reg.hackathon.id %}"
+                                hx-target="#hackathon-hub"
+                                hx-swap="outerHTML"
+                                class="btn btn-sm {% if selected_hackathon and selected_hackathon.id == reg.hackathon.id %}btn-vice{% else %}btn-vice-outline{% endif %} px-3 py-1">
+                            {{ reg.hackathon.title }}
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
         </div>
 
         {% if hub_msg %}
@@ -85,16 +84,27 @@
             </div>
 
         {% else %}
-            <!-- Меню команд и вопросов после регистрации на хакатон -->
+            <!-- Верхняя строка статуса участия и отказа -->
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-3" style="border-bottom: 1px solid var(--border-subtle);">
                 <div>
-                    <span class="hack-tag me-2">ВЫ УЧАСТВУЕТЕ</span>
+                    <span class="hack-tag me-2">{% if selected_hackathon.status == 'finished' %}ЗАВЕРШЕН{% else %}ВЫ УЧАСТВУЕТЕ{% endif %}</span>
                     <strong class="text-white">{{ selected_hackathon.title }}</strong>
                     {% if current_reg.track %}
                         <span class="small ms-2" style="color: var(--text-muted);">· Трек: {{ current_reg.track.title }}</span>
                     {% endif %}
                 </div>
-                <a href="{% url 'home' %}#hackathons" class="vice-link small">+ Выбрать ещё хакатон</a>
+
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <a href="{% url 'home' %}#hackathons" class="vice-link small">+ Выбрать ещё хакатон</a>
+                    {% if selected_hackathon.status != 'finished' %}
+                        <form hx-post="{% url 'leave_hackathon' selected_hackathon.id %}" hx-target="#hackathon-hub" hx-swap="outerHTML" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm px-3 py-1" style="background: rgba(244, 154, 194, 0.12); border: 1px solid rgba(244, 154, 194, 0.45); color: #f49ac2; border-radius: 10px;">
+                                Отказаться от участия
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
             </div>
 
             {% if user_team %}
@@ -150,8 +160,7 @@
                     {% endif %}
                 </div>
 
-            {% else %}
-                <!-- Пользователь ещё без команды -->
+            {% elif selected_hackathon.status != 'finished' %}
                 <div class="row g-3 mb-4">
                     <div class="col-lg-6">
                         <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
@@ -162,7 +171,7 @@
                                 <div class="mb-2">
                                     <input type="text" name="team_name" class="form-control vice-input" placeholder="Название вашей команды" required>
                                 </div>
-                                                               <div class="d-flex gap-2">
+                                <div class="d-flex gap-2">
                                     <select name="track_id" class="form-select vice-input">
                                         <option value="">Выберите трек...</option>
                                         {% for tr in selected_hackathon.tracks.all %}
@@ -190,58 +199,60 @@
                 </div>
             {% endif %}
 
-            <div class="row g-3 mb-4">
-                <div class="col-lg-6">
-                    <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
-                        <div class="vice-subtitle-tag mb-3" style="color: var(--accent-lilac);">КОМАНДЫ ХАКАТОНА (ИЩУТ УЧАСТНИКОВ)</div>
-                        {% if open_teams %}
-                            <div class="d-flex flex-column gap-2">
-                                {% for tm in open_teams %}
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded-3" style="background: #161224;">
-                                        <div class="small">
-                                            <strong class="text-white">{{ tm.name }}</strong>
-                                            <span class="badge bg-secondary ms-1">{{ tm.members.count }}/5</span>
-                                            <div style="color: var(--text-muted);">Капитан: {{ tm.leader.username }}{% if tm.track %} · {{ tm.track.title }}{% endif %}</div>
-                                        </div>
-                                        {% if not user_team %}
-                                            <form hx-post="{% url 'send_join_request' tm.id %}" hx-target="#hackathon-hub" hx-swap="outerHTML">
-                                                {% csrf_token %}
-                                                <button type="submit" class="btn btn-vice-outline btn-sm px-3">Подать заявку</button>
-                                            </form>
-                                        {% endif %}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <p class="small mb-0" style="color: var(--text-muted);">Пока нет других открытых команд — создайте свою первым!</p>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
-                        <div class="vice-subtitle-tag mb-3" style="color: var(--accent-lilac);">СВОБОДНЫЕ УЧАСТНИКИ (ОДИНОЧКИ)</div>
-                        {% if solo_participants %}
-                            <div class="d-flex flex-column gap-2">
-                                {% for solo in solo_participants %}
-                                    <div class="p-2 rounded-3 small" style="background: #161224;">
-                                        <div class="d-flex justify-content-between">
-                                            <strong class="text-white">{{ solo.user.username }}</strong>
-                                            {% if solo.user.specialization %}
-                                                <span class="hack-tag">{{ solo.user.get_specialization_display }}</span>
+            {% if selected_hackathon.status != 'finished' %}
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                            <div class="vice-subtitle-tag mb-3" style="color: var(--accent-lilac);">КОМАНДЫ ХАКАТОНА (ИЩУТ УЧАСТНИКОВ)</div>
+                            {% if open_teams %}
+                                <div class="d-flex flex-column gap-2">
+                                    {% for tm in open_teams %}
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded-3" style="background: #161224;">
+                                            <div class="small">
+                                                <strong class="text-white">{{ tm.name }}</strong>
+                                                <span class="badge bg-secondary ms-1">{{ tm.members.count }}/5</span>
+                                                <div style="color: var(--text-muted);">Капитан: {{ tm.leader.username }}{% if tm.track %} · {{ tm.track.title }}{% endif %}</div>
+                                            </div>
+                                            {% if not user_team %}
+                                                <form hx-post="{% url 'send_join_request' tm.id %}" hx-target="#hackathon-hub" hx-swap="outerHTML">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-vice-outline btn-sm px-3">Подать заявку</button>
+                                                </form>
                                             {% endif %}
                                         </div>
-                                        {% if solo.about_role %}<div class="text-white-50 mt-1">{{ solo.about_role }}</div>{% endif %}
-                                        {% if solo.user.skills %}<div style="color: var(--text-muted);">Навыки: {{ solo.user.skills|join:", " }}</div>{% endif %}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <p class="small mb-0" style="color: var(--text-muted);">Свободных участников пока нет.</p>
-                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="small mb-0" style="color: var(--text-muted);">Пока нет других открытых команд, создайте свою первым!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-4 h-100" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
+                            <div class="vice-subtitle-tag mb-3" style="color: var(--accent-lilac);">СВОБОДНЫЕ УЧАСТНИКИ (ОДИНОЧКИ)</div>
+                            {% if solo_participants %}
+                                <div class="d-flex flex-column gap-2">
+                                    {% for solo in solo_participants %}
+                                        <div class="p-2 rounded-3 small" style="background: #161224;">
+                                            <div class="d-flex justify-content-between">
+                                                <strong class="text-white">{{ solo.user.username }}</strong>
+                                                {% if solo.user.specialization %}
+                                                    <span class="hack-tag">{{ solo.user.get_specialization_display }}</span>
+                                                {% endif %}
+                                            </div>
+                                            {% if solo.about_role %}<div class="text-white-50 mt-1">{{ solo.about_role }}</div>{% endif %}
+                                            {% if solo.user.skills %}<div style="color: var(--text-muted);">Навыки: {{ solo.user.skills|join:", " }}</div>{% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="small mb-0" style="color: var(--text-muted);">Свободных участников пока нет.</p>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
-            </div>
+            {% endif %}
 
             <div class="p-3 rounded-4" style="background: #0E0B16; border: 1px solid var(--border-subtle);">
                 <div class="vice-subtitle-tag mb-2" style="color: var(--accent-lilac);">ВОПРОСЫ ОРГАНИЗАТОРАМ ХАКАТОНА</div>
@@ -273,7 +284,19 @@
                     </div>
                 {% endif %}
             </div>
+
+            {% if selected_hackathon.status == 'finished' %}
+                <div class="mt-4 p-4 rounded-4 text-center" style="background: linear-gradient(135deg, rgba(182, 125, 255, 0.16), rgba(253, 187, 159, 0.12)); border: 1px solid var(--accent-lilac);">
+                    {% if user_team and user_team.place %}
+                        <div class="section-kicker mb-1">ИТОГИ ХАКАТОНА</div>
+                        <h3 class="h4 mb-1 text-white">Поздравляем! Ваша команда «{{ user_team.name }}» заняла {{ user_team.place }} место!</h3>
+                        <p class="small mb-0" style="color: var(--text-muted);">Отличный результат, спасибо за участие в хакатоне.</p>
+                    {% else %}
+                        <h3 class="h5 mb-1 text-white">Хакатон завершен</h3>
+                        <p class="small mb-0" style="color: var(--text-muted);">Спасибо за участие и вклад в проект!</p>
+                    {% endif %}
+                </div>
+            {% endif %}
         {% endif %}
     </div>
 </div>
-
