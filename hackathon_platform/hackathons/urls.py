@@ -27,5 +27,9 @@ urlpatterns = [
     path('dashboard/team/request/<uuid:team_id>/', views.send_join_request, name='send_join_request'),
     path('dashboard/team/request/<int:req_id>/<str:decision>/', views.handle_join_request, name='handle_join_request'),
     path('dashboard/hackathon/ask/', views.ask_organizer_question, name='ask_organizer_question'),
-
+ 
+     # Смена пароля в кабинете
+    path('dashboard/change-password/', views.change_password, name='change_password'),
+    # Смена через забыли пароль?
+    path('password-reset/', views.password_reset_temp, name='password_reset'),
 ]

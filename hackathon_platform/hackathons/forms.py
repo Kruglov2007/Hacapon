@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, PasswordChangeForm
 from .models import User
 
 
@@ -41,7 +41,6 @@ class CustomUserCreationForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields["password1"].label = "Пароль"
         self.fields["password2"].label = "Подтверждение пароля"
-        
 
         placeholders = {
             "username": "Придумайте уникальный никнейм",
@@ -62,6 +61,7 @@ class CustomUserCreationForm(UserCreationForm):
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError("Пользователь с таким email уже зарегистрирован.")
         return email
+
 
 class UserProfileForm(forms.ModelForm):
     class Meta:
@@ -89,3 +89,37 @@ class UserProfileForm(forms.ModelForm):
             if field_name in placeholders:
                 field.widget.attrs["placeholder"] = placeholders[field_name]
         self.fields["bio"].widget.attrs["rows"] = 3
+
+
+class CustomPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Текущий пароль"
+        self.fields["new_password1"].label = "Новый пароль"
+        self.fields["new_password2"].label = "Повторите новый пароль"
+
+        placeholders = {
+            "old_password": "Введите текущий пароль",
+            "new_password1": "Минимум 8 символов",
+            "new_password2": "Повторите новый пароль",
+        }
+        for field_name, field in self.fields.items():
+            field.widget.attrs["class"] = "form-control vice-input"
+            if field_name in placeholders:
+                field.widget.attrs["placeholder"] = placeholders[field_name]
+
+
+class TempPasswordResetForm(forms.Form):
+    email = forms.EmailField(
+        required=True,
+        label="Электронная почта аккаунта",
+        widget=forms.EmailInput(attrs={
+            "class": "form-control vice-input",
+            "placeholder": "name@example.com",
+            "autofocus": True,
+        }),
+        error_messages={
+            "required": "Введите email, который указан в вашем профиле.",
+            "invalid": "Введите корректный адрес электронной почты.",
+        },
+    )
