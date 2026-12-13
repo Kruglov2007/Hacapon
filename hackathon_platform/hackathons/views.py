@@ -1,14 +1,15 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.views.decorators.http import require_POST
 from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils.dateparse import parse_datetime
 from django.utils import timezone
 from .models import Hackathon, Track, Team, User
-from .forms import CustomAuthenticationForm, CustomUserCreationForm, UserProfileForm
-
+from django.contrib.auth import login as auth_login, logout as auth_logout, update_session_auth_hash
+import secrets
+import string
+from .forms import CustomAuthenticationForm, CustomUserCreationForm, UserProfileForm, CustomPasswordChangeForm, TempPasswordResetForm
 
 def index(request):
     """Главная страница хакатона (Лендинг) — доступна всем"""
@@ -292,4 +293,73 @@ def create_hackathon(request):
     return render(request, 'hackathons/partials/create_hackathon_form.html', {
         'user': user,
         'created_hackathon': hackathon,
+    })
+
+
+@login_required(login_url='login')
+def change_password(request):
+    """HTMX: смена пароля внутри личного кабинета"""
+    user = request.user
+    if request.method == 'POST':
+        form = CustomPasswordChangeForm(user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)
+            return render(request, 'hackathons/partials/profile_card.html', {
+                'user': user,
+                'profile_form': UserProfileForm(instance=user),
+                'password_changed': True,
+            })
+        return render(request, 'hackathons/partials/profile_card.html', {
+            'user': user,
+            'profile_form': UserProfileForm(instance=user),
+            'password_form': form,
+            'password_mode': True,
+        })
+
+    return render(request, 'hackathons/partials/profile_card.html', {
+        'user': user,
+        'profile_form': UserProfileForm(instance=user),
+        'password_form': CustomPasswordChangeForm(user),
+        'password_mode': True,
+    })
+
+def password_reset_temp(request):
+    """Восстановление доступа: отправка временного пароля на привязанную почту аккаунта"""
+    initial_email = (request.GET.get('email') or '').strip().lower()
+    form = TempPasswordResetForm(
+        request.POST if request.method == 'POST' else None,
+        initial={'email': initial_email} if initial_email else None,
+    )
+    sent_done = False
+
+    if request.method == 'POST' and form.is_valid():
+        email = form.cleaned_data['email'].strip().lower()
+        user = User.objects.filter(email__iexact=email).first()
+
+        if user:
+            alphabet = string.ascii_letters + string.digits
+            temp_password = ''.join(secrets.choice(alphabet) for _ in range(10))
+            user.set_password(temp_password)
+            user.save(update_fields=['password'])
+
+            send_mail(
+                subject='[Hacapon] Временный пароль для входа в аккаунт',
+                message=(
+                    f'Здравствуйте, {user.username}!\n\n'
+                    f'Вы запросили восстановление доступа к платформе Hacapon.\n'
+                    f'Ваш новый временный пароль: {temp_password}\n\n'
+                    f'Войдите с ним на сайт и обязательно смените его на свой в личном кабинете (Профиль → Сменить пароль).\n'
+                    f'Если вы не запрашивали сброс пароля, обратитесь к администратору.'
+                ),
+                from_email=None,
+                recipient_list=[user.email],
+                fail_silently=False,
+            )
+
+        sent_done = True
+
+    return render(request, 'hackathons/password_reset.html', {
+        'form': form,
+        'sent_done': sent_done,
     })

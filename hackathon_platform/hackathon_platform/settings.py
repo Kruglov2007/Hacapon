@@ -14,6 +14,14 @@ from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+env_file = BASE_DIR / ".env"
+if env_file.exists():
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
 
 
 # Quick-start development settings - unsuitable for production
@@ -134,9 +142,30 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Email (Django 6.1 MAILERS)
+_smtp_user = os.getenv("EMAIL_HOST_USER", "")
+_smtp_pass = os.getenv("EMAIL_HOST_PASSWORD", "")
+
+if _smtp_user and _smtp_pass:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": os.getenv("EMAIL_HOST", "smtp." + "gmail.com"),
+                "port": int(os.getenv("EMAIL_PORT", "587")),
+                "username": _smtp_user,
+                "password": _smtp_pass,
+                "use_tls": True,
+            },
+        },
+    }
+    DEFAULT_FROM_EMAIL = _smtp_user
+else:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
+    DEFAULT_FROM_EMAIL = "noreply@hacapon.local"
+
 AUTH_USER_MODEL = 'hackathons.User'

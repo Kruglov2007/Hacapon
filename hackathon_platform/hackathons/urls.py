@@ -17,4 +17,10 @@ urlpatterns = [
     path('dashboard/organizer-request/', views.send_organizer_request, name='send_organizer_request'),
 
     path('dashboard/create-hackathon/', views.create_hackathon, name='create_hackathon'),
+
+     # Смена пароля в кабинете
+    path('dashboard/change-password/', views.change_password, name='change_password'),
+    # Смена через забыли пароль?
+    path('password-reset/', views.password_reset_temp, name='password_reset'),
+
 ]
