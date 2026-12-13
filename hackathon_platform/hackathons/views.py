@@ -54,6 +54,13 @@ def index(request):
     side_hackathon_1 = hackathons_list[1] if len(hackathons_list) > 1 else None
     side_hackathon_2 = hackathons_list[2] if len(hackathons_list) > 2 else None
 
+    finished_hackathons = (
+    Hackathon.objects.filter(status='finished')
+    .prefetch_related('teams', 'teams__leader', 'tracks')
+    .order_by('-end_date')[:6]
+    )
+
+
     context = {
         'hackathons': hackathons_list,
         'main_hackathon': main_hackathon,
@@ -66,6 +73,7 @@ def index(request):
         'selected_date': date,
         'selected_track': track,
         'is_filtered': is_filtered,
+        'finished_hackathons': finished_hackathons,
     }
     return render(request, 'hackathons/index.html', context)
 
@@ -538,4 +546,28 @@ def switch_hackathon(request, hackathon_id):
     """HTMX: мгновенное переключение между хакатонами без перезагрузки страницы"""
     hackathon = get_object_or_404(Hackathon, id=hackathon_id)
     ctx = _build_hub_context(request.user, selected_hackathon=hackathon)
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+@login_required(login_url='login')
+@require_POST
+def leave_hackathon(request, hackathon_id):
+    """HTMX: отказ от участия в хакатоне"""
+    hackathon = get_object_or_404(Hackathon, id=hackathon_id)
+    HackathonRegistration.objects.filter(user=request.user, hackathon=hackathon).delete()
+
+    user_team = Team.objects.filter(hackathon=hackathon, members=request.user).first()
+    if user_team:
+        TeamMember.objects.filter(team=user_team, user=request.user).delete()
+        if user_team.members.count() == 0:
+            user_team.delete()
+        elif user_team.leader_id == request.user.id:
+            next_leader = user_team.members.first()
+            if next_leader:
+                user_team.leader = next_leader
+                user_team.save(update_fields=['leader'])
+
+    ctx = _build_hub_context(
+        request.user,
+        selected_hackathon=None,
+        hub_msg=f'Вы отказались от участия в хакатоне «{hackathon.title}».',
+    )
     return render(request, 'hackathons/partials/hackathon_hub.html', ctx)

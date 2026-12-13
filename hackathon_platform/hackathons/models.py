@@ -111,6 +111,15 @@ class Team(models.Model):
     project_repository = models.URLField(max_length=500, null=True, blank=True)
     project_pitch_url = models.URLField(max_length=500, null=True, blank=True)
     is_checked_in = models.BooleanField(default=False)
+    PLACE_CHOICES = [
+        (1, "1 место"),
+        (2, "2 место"),
+        (3, "3 место"),
+    ]
+    place = models.PositiveSmallIntegerField(
+        choices=PLACE_CHOICES, null=True, blank=True, verbose_name="Призовое место"
+    )
+
 
     class Meta:
         verbose_name = "Команда"
