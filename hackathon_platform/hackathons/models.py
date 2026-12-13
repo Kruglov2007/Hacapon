@@ -7,7 +7,7 @@ from django.db import models
 from django.db.models import Q
 
 
-def generate_invite_code(length: int = 12) -> str:
+def generate_invite_code(length: int = 6) -> str:
     alphabet = string.ascii_uppercase + string.digits
     return "".join(secrets.choice(alphabet) for _ in range(length))
 
@@ -180,3 +180,47 @@ class JoinRequest(models.Model):
 
     def __str__(self) -> str:
         return f"{self.sender.username} -> {self.team.name} [{self.get_status_display()}]" # type: ignore
+
+
+class HackathonRegistration(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="hackathon_registrations"
+    )
+    hackathon = models.ForeignKey(
+        Hackathon, on_delete=models.CASCADE, related_name="registrations"
+    )
+    track = models.ForeignKey(
+        Track, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    about_role = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "hackathon")
+        verbose_name = "Регистрация на хакатон"
+        verbose_name_plural = "Регистрации на хакатоны"
+
+    def __str__(self) -> str:
+        return f"{self.user.username} -> {self.hackathon.title}"
+
+
+class HackathonQuestion(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    hackathon = models.ForeignKey(
+        Hackathon, on_delete=models.CASCADE, related_name="questions"
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="hackathon_questions"
+    )
+    question_text = models.TextField(max_length=1000)
+    answer_text = models.TextField(max_length=1500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Вопрос организатору"
+        verbose_name_plural = "Вопросы организаторам"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.user.username}: {self.question_text[:40]}"

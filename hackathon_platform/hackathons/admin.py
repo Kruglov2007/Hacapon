@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-
+from .models import HackathonRegistration, HackathonQuestion
 from .models import Hackathon, JoinRequest, Team, TeamMember, Track, User
 
 @admin.register(User)
@@ -95,3 +95,16 @@ class JoinRequestAdmin(admin.ModelAdmin):
     list_filter = ("status", "team__hackathon")
     search_fields = ("sender__username", "team__name", "message")
     autocomplete_fields = ("sender", "team")
+
+@admin.register(HackathonRegistration)
+class HackathonRegistrationAdmin(admin.ModelAdmin):
+    list_display = ("user", "hackathon", "track", "about_role", "created_at")
+    list_filter = ("hackathon", "track")
+    search_fields = ("user__username", "hackathon__title")
+
+
+@admin.register(HackathonQuestion)
+class HackathonQuestionAdmin(admin.ModelAdmin):
+    list_display = ("hackathon", "user", "question_text", "answer_text", "created_at")
+    list_filter = ("hackathon",)
+    search_fields = ("user__username", "question_text", "answer_text")
