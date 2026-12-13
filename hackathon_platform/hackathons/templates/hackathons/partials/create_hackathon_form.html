@@ -1,0 +1,144 @@
+<div id="create-hackathon-wrapper" class="folder-card vice-folder-double">
+    <div class="folder-back-sheet"></div>
+    <div class="folder-tab">
+        <span>CREATE // ХАКАТОН</span>
+    </div>
+
+    <div class="folder-body">
+        {% if user.role == 'organizer' or user.is_staff %}
+            <div class="mb-4">
+                <h2 class="vice-title mb-2">Запусти свой <span>хакатон</span></h2>
+                <p class="profile-bio mb-0">
+                    Заполни карточку события — после публикации хакатон сразу появится в каталоге на главной странице.
+                </p>
+            </div>
+
+            {% if created_hackathon %}
+                <div class="alert-vice-success mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <i class="fa-solid fa-rocket me-2"></i>
+                        <strong>Хакатон «{{ created_hackathon.title }}» создан!</strong> Он уже доступен в каталоге.
+                    </div>
+                    <a href="{% url 'home' %}#hackathons" class="btn btn-vice btn-sm px-3">Посмотреть на главной ↗</a>
+                </div>
+            {% endif %}
+
+            {% if error_msg %}
+                <div class="alert-vice-error mb-4">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ error_msg }}
+                </div>
+            {% endif %}
+
+            <form hx-post="{% url 'create_hackathon' %}"
+                  hx-target="#create-hackathon-wrapper"
+                  hx-swap="outerHTML">
+                {% csrf_token %}
+
+                <div class="section-kicker mb-3">01 // ОСНОВНАЯ ИНФОРМАЦИЯ</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label class="vice-label">Название хакатона *</label>
+                        <input type="text" name="title" class="form-control vice-input"
+                               placeholder="Например: AI & Web3 Sprint 2026"
+                               value="{{ form_data.title|default:'' }}" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="vice-label">Описание и задачи *</label>
+                        <textarea name="description" rows="3" class="form-control vice-input"
+                                  placeholder="Опишите цель хакатона, формат участия и ключевые задачи для команд..." required>{{ form_data.description|default:'' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="section-kicker mb-3">02 // ТАЙМИНГ И ДЕДЛАЙНЫ</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="vice-label">Дедлайн регистрации *</label>
+                        <input type="datetime-local" name="registration_deadline" class="form-control vice-input"
+                               value="{{ form_data.registration_deadline|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="vice-label">Дата старта *</label>
+                        <input type="datetime-local" name="start_date" class="form-control vice-input"
+                               value="{{ form_data.start_date|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="vice-label">Дата финала *</label>
+                        <input type="datetime-local" name="end_date" class="form-control vice-input"
+                               value="{{ form_data.end_date|default:'' }}" required>
+                    </div>
+                </div>
+
+                <div class="section-kicker mb-3">03 // ТРЕК И ПРИЗОВОЙ ФОНД</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="vice-label">Главный трек / Номинация</label>
+                        <input type="text" name="track_title" class="form-control vice-input"
+                               placeholder="Например: Лучший AI-прототип"
+                               value="{{ form_data.track_title|default:'' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="vice-label">Призовой фонд</label>
+                        <input type="text" name="prize_pool" class="form-control vice-input"
+                               placeholder="Например: 10 000 BYN"
+                               value="{{ form_data.prize_pool|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="section-kicker mb-3">04 // СТИЛЬ ОБЛОЖКИ ДЛЯ КАРУСЕЛИ</div>
+                <div class="row g-2 mb-4">
+                    <div class="col-6 col-md-3">
+                        <label class="cover-option w-100">
+                            <input type="radio" name="cover_style" value="sunset" checked>
+                            <span class="cover-swatch swatch-sunset"></span>
+                            <span class="cover-name">Закат</span>
+                        </label>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="cover-option w-100">
+                            <input type="radio" name="cover_style" value="ocean">
+                            <span class="cover-swatch swatch-ocean"></span>
+                            <span class="cover-name">Океан</span>
+                        </label>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="cover-option w-100">
+                            <input type="radio" name="cover_style" value="lilac">
+                            <span class="cover-swatch swatch-lilac"></span>
+                            <span class="cover-name">Сиреневый</span>
+                        </label>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="cover-option w-100">
+                            <input type="radio" name="cover_style" value="peach">
+                            <span class="cover-swatch swatch-peach"></span>
+                            <span class="cover-name">Персик</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-vice w-100">
+                    Опубликовать хакатон <span class="ms-1">↗</span>
+                </button>
+            </form>
+
+        {% else %}
+           <!-- заглушка для безправных -->
+            <div class="text-center py-4">
+                <div class="locked-icon-badge mx-auto mb-3">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="vice-title mb-2">Создание <span>хакатона</span> пока недоступно</h3>
+                <p class="profile-bio mx-auto mb-4">
+                    Эта форма откроется автоматически сразу после того, как администратор проверит вашу заявку выше и выдаст права организатора.
+                </p>
+                <a href="#organizer-request" class="btn btn-vice-outline btn-sm px-4 py-2">
+                    Заполнить заявку выше ↑
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>

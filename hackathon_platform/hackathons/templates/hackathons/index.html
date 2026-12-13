@@ -172,9 +172,16 @@
                         <p class="organizer-desc mb-4">
                             Опиши задачу, назначь даты и открой регистрацию для участников и команд.
                         </p>
-                        <button type="button" class="btn btn-organizer">
-                            Создать хакатон <span class="ms-1">↗</span>
-                        </button>
+                        {% if request.user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}#organizer-request" class="btn btn-organizer">
+                                Создать хакатон <span class="ms-1">↗</span>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'registration' %}" class="btn btn-organizer">
+                                Создать хакатон <span class="ms-1">↗</span>
+                            </a>
+                        {% endif %}
+
                     </div>
 
                     <div class="col-lg-5">

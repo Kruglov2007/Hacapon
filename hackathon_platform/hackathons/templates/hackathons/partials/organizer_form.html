@@ -1,0 +1,104 @@
+<div id="organizer-form-wrapper" class="folder-card vice-folder-double">
+    <div class="folder-back-sheet"></div>
+    <div class="folder-tab">
+        <span>ORGANIZER // ЗАЯВКА</span>
+    </div>
+
+    <div class="folder-body">
+        <div class="mb-4">
+            <h2 class="vice-title mb-2">Хочешь стать <span>организатором</span> хакатона?</h2>
+            <p class="profile-bio mb-0">
+                Заполни анкету — мы проверим данные и откроем доступ к созданию хакатонов.
+            </p>
+        </div>
+
+        {% if request_sent %}
+            <div class="alert-vice-success mb-4">
+                <i class="fa-solid fa-paper-plane me-2"></i>
+                <strong>Заявка отправлена!</strong> Администратор проверит данные и свяжется с вами. После одобрения ниже откроется форма создания хакатона.
+            </div>
+        {% endif %}
+
+        {% if error_msg %}
+            <div class="alert-vice-error mb-4">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ error_msg }}
+            </div>
+        {% endif %}
+
+        <form hx-post="{% url 'send_organizer_request' %}"
+              hx-target="#organizer-form-wrapper"
+              hx-swap="outerHTML">
+            {% csrf_token %}
+
+            <div class="section-kicker mb-3">01 // О ХАКАТОНЕ</div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="vice-label">Название хакатона *</label>
+                    <input type="text" name="hack_title" class="form-control vice-input"
+                           placeholder="Например: FinTech Hack 2026"
+                           value="{{ form_data.hack_title|default:'' }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="vice-label">Тематика</label>
+                    <select name="topic" class="form-select vice-input">
+                        <option value="Веб-разработка и ИИ">Веб-разработка и ИИ</option>
+                        <option value="Финтех и Блокчейн">Финтех и Блокчейн</option>
+                        <option value="Геймдев и XR">Геймдев и XR</option>
+                        <option value="Анализ данных и ML">Анализ данных и ML</option>
+                        <option value="Другое">Другое</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="vice-label">Формат</label>
+                    <select name="hack_format" class="form-select vice-input">
+                        <option value="Онлайн">Онлайн</option>
+                        <option value="Офлайн">Офлайн</option>
+                        <option value="Гибрид">Гибрид</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="vice-label">Планируемые даты</label>
+                    <input type="text" name="dates" class="form-control vice-input"
+                           placeholder="14-16 декабря 2026"
+                           value="{{ form_data.dates|default:'' }}">
+                </div>
+
+                <div class="col-12">
+                    <label class="vice-label">Описание задачи *</label>
+                    <textarea name="description" rows="3" class="form-control vice-input"
+                              placeholder="Коротко о целях, аудитории и ожидаемом результате..." required>{{ form_data.description|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="section-kicker mb-3">02 // ОБ ОРГАНИЗАТОРЕ</div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="vice-label">Кто вы / Организация</label>
+                    <input type="text" name="org_name" class="form-control vice-input"
+                           placeholder="Компания, университет или сообщество"
+                           value="{{ form_data.org_name|default:'' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="vice-label">Контакт для связи *</label>
+                    <input type="text" name="contact" class="form-control vice-input"
+                           placeholder="@telegram или email"
+                           value="{{ form_data.contact|default:user.email }}" required>
+                </div>
+
+                <div class="col-12">
+                    <label class="vice-label">О себе и опыте</label>
+                    <textarea name="experience" rows="2" class="form-control vice-input"
+                              placeholder="Проводили ли хакатоны или митапы раньше?">{{ form_data.experience|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-vice w-100">
+                Отправить заявку
+            </button>
+        </form>
+    </div>
+</div>

@@ -1,7 +1,9 @@
-<div id="profile-card-wrapper" class="folder-card">
+<div id="profile-card-wrapper" class="folder-card vice-folder-double">
+    <div class="folder-back-sheet"></div>
     <div class="folder-tab d-flex align-items-center gap-2">
         <span>PROFILE // {{ user.get_role_display|upper }}</span>
     </div>
+
 
     <div class="folder-body">
         {% if saved_success %}
@@ -28,14 +30,7 @@
                   hx-swap="outerHTML">
                 {% csrf_token %}
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="vice-label">{{ profile_form.username.label }}</label>
-                        {{ profile_form.username }}
-                        {% if profile_form.username.errors %}
-                            <div class="vice-error-list">{{ profile_form.username.errors }}</div>
-                        {% endif %}
-                    </div>
-
+                   
                     <div class="col-md-6">
                         <label class="vice-label">{{ profile_form.first_name.label }}</label>
                         {{ profile_form.first_name }}

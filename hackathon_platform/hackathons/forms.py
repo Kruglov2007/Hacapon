@@ -66,10 +66,9 @@ class CustomUserCreationForm(UserCreationForm):
 class UserProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ("username", "first_name", "specialization", "github_url", "bio")
+        fields = ("first_name", "specialization", "github_url", "bio")
         labels = {
-            "username": "Никнейм",
-            "first_name": "Имя и фамилия",
+            "first_name": "Имя",
             "specialization": "Специализация",
             "github_url": "Ссылка на GitHub",
             "bio": "О себе",
@@ -78,8 +77,7 @@ class UserProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         placeholders = {
-            "username": "Ваш никнейм",
-            "first_name": "Иван Иванов",
+            "first_name": "Как к вам обращаться",
             "github_url": "https://github.com",
             "bio": "Расскажите о своём стеке, опыте в хакатонах и интересах...",
         }
