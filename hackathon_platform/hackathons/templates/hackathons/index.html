@@ -7,30 +7,37 @@
 
 <!-- шапка -->
     <header class="landing-navbar sticky-top">
-        <div class="container py-3">
-            <div class="d-flex align-items-center justify-content-between gap-3">
+        <nav class="navbar navbar-expand-md navbar-dark py-2">
+            <div class="container">
                 <a href="#top" class="brand-logo text-decoration-none d-flex align-items-center gap-2">
                     <span class="brand-dot"></span>
                     <span>Hacapon</span>
                 </a>
 
-                <nav class="d-none d-md-flex align-items-center gap-4">
-                    <a href="#hackathons" class="nav-anchor">Хакатоны</a>
-                    <a href="#create-hackathon" class="nav-anchor">Создать свой хакатон</a>
-                    <a href="#about" class="nav-anchor">О нас</a>
-                </nav>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Меню">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-                <div class="d-flex align-items-center gap-2">
-                    {% if request.user.is_authenticated %}
-                        <a href="{% url 'dashboard' %}" class="btn btn-vice btn-sm px-3 py-2">Личный кабинет</a>
-                    {% else %}
-                        <a href="{% url 'login' %}" class="btn btn-vice-outline btn-sm px-3 py-2">Войти</a>
-                        <a href="{% url 'registration' %}" class="btn btn-vice btn-sm px-3 py-2">Регистрация</a>
-                    {% endif %}
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-auto my-3 my-md-0 gap-2 gap-md-4 text-center">
+                        <li class="nav-item"><a href="#hackathons" class="nav-anchor">Хакатоны</a></li>
+                        <li class="nav-item"><a href="#create-hackathon" class="nav-anchor">Создать свой хакатон</a></li>
+                        <li class="nav-item"><a href="#about" class="nav-anchor">О нас</a></li>
+                    </ul>
+
+                    <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-center gap-2 pb-2 pb-md-0">
+                        {% if request.user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="btn btn-vice btn-sm px-3 py-2">Личный кабинет</a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-vice-outline btn-sm px-3 py-2">Войти</a>
+                            <a href="{% url 'registration' %}" class="btn btn-vice btn-sm px-3 py-2">Регистрация</a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
-        </div>
+        </nav>
     </header>
+
 
 <!-- гл. экран -->
     <section class="hero-section py-5">
@@ -51,7 +58,7 @@
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="hero-media-placeholder"><img src="{% static 'hackathons/img/StartPhoto.jpg' %}" alt="Иллюстрация к хакатонам" class="img-fluid"></div>
+                    <div class="hero-media-placeholder"><img src="{% static 'hackathons/img/palms.jpg' %}" alt="Иллюстрация к хакатонам" class="img-fluid"></div>
                 </div>
             </div>
 
@@ -80,86 +87,240 @@
         </div>
     </section>
 
-        <!-- каталог хакатонов -->
+                <!-- каталог хакатонов (карусель) -->
+        <!-- каталог хакатонов (карусель) -->
     <section class="catalog-section py-5" id="hackathons">
         <div class="container py-lg-3">
             <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
                 <div>
                     <div class="section-kicker mb-2">01 / КАТАЛОГ СОБЫТИЙ</div>
                     <h2 class="section-title mb-2">Ближайшие хакатоны</h2>
-                    <p class="section-subtitle mb-0">Выбери задачу, которую хочется решить.</p>
+                    <p class="section-subtitle mb-0">Листай карточки и выбирай задачу, которую хочется решить.</p>
                 </div>
-                <span class="catalog-badge">АКТУАЛЬНЫЕ СОБЫТИЯ</span>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="carousel-nav-btn" id="hackPrevBtn" aria-label="Предыдущий хакатон">←</button>
+                    <button type="button" class="carousel-nav-btn" id="hackNextBtn" aria-label="Следующий хакатон">→</button>
+                </div>
             </div>
 
-            <div class="row g-4 align-items-stretch">
-                <!-- Большая карточка -->
-                <div class="col-lg-7">
-                    <article class="hack-card hack-card-lg h-100 d-flex flex-column justify-content-between">
-                        <div class="hack-media-placeholder hack-media-lg mb-4"></div>
+            <form method="get" action="#hackathons" class="search-panel mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label for="searchQuery" class="form-label vice-label">Название или описание</label>
+                        <input
+                            type="text"
+                            id="searchQuery"
+                            name="q"
+                            value="{{ q }}"
+                            class="form-control vice-input"
+                            placeholder="Поиск по ключевым словам..."
+                        >
+                    </div>
 
-                        {% if main_hackathon %}
-                            <div>
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                    <span class="hack-tag">
-                                        {% if main_hackathon.tracks.first %}
-                                            {{ main_hackathon.tracks.first.title }}
-                                        {% else %}
-                                            {{ main_hackathon.get_status_display }}
-                                        {% endif %}
-                                    </span>
-                                    <span class="hack-date">
-                                        {{ main_hackathon.start_date|date:"d M" }} – {{ main_hackathon.end_date|date:"d M Y" }}
-                                    </span>
-                                </div>
-                                <h3 class="hack-card-title mb-2">{{ main_hackathon.title }}</h3>
-                                <p class="hack-card-desc mb-0">{{ main_hackathon.description|truncatechars:140 }}</p>
-                            </div>
-                        {% else %}
-                            <div class="hack-empty-slot"></div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="searchStatus" class="form-label vice-label">Статус</label>
+                        <select id="searchStatus" name="status" class="form-select vice-input">
+                            <option value="">Все статусы</option>
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label for="searchTrack" class="form-label vice-label">Трек</label>
+                        <input
+                            type="text"
+                            id="searchTrack"
+                            name="track"
+                            list="tracksOptions"
+                            value="{{ selected_track }}"
+                            class="form-control vice-input"
+                            placeholder="Например: AI"
+                        >
+                        <datalist id="tracksOptions">
+                            {% for tr in tracks_list %}
+                                <option value="{{ tr }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="col-12 col-md-4 col-lg-2">
+                        <label for="searchDate" class="form-label vice-label">Дата</label>
+                        <input
+                            type="date"
+                            id="searchDate"
+                            name="date"
+                            value="{{ selected_date }}"
+                            class="form-control vice-input"
+                        >
+                    </div>
+
+                    <div class="col-12 col-lg-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-vice w-100 py-2">Найти</button>
+                        {% if is_filtered %}
+                            <a href="{% url 'home' %}#hackathons" class="btn btn-vice-outline px-3 py-2" title="Сбросить">✕</a>
                         {% endif %}
-                    </article>
+                    </div>
                 </div>
+            </form>
 
-                <!-- Правая колонка -->
-                <div class="col-lg-5 d-flex flex-column gap-4">
-                    <!-- Карточка 2 -->
-                    <article class="hack-card hack-card-sm flex-fill d-flex flex-column justify-content-between">
-                        <div class="hack-media-placeholder hack-media-sm mb-3"></div>
+            <div class="hack-carousel-viewport" id="hackCarousel">
 
-                        {% if side_hackathon_1 %}
-                            <div>
-                                <div class="hack-date mb-1">
-                                    {{ side_hackathon_1.start_date|date:"d M" }} – {{ side_hackathon_1.end_date|date:"d M Y" }} · {{ side_hackathon_1.get_status_display }}
+            <div class="hack-carousel-viewport" id="hackCarousel">
+                <div class="hack-carousel-track" id="hackTrack">
+                    {% if hackathons %}
+                        {% for item in hackathons %}
+                            <article class="hack-slide-card" data-index="{{ forloop.counter0 }}">
+                                <div class="hack-slide-cover">
+                                    <span class="hack-slide-num">0{{ forloop.counter }}</span>
                                 </div>
-                                <h3 class="hack-card-title-sm mb-1">{{ side_hackathon_1.title }}</h3>
-                                <p class="hack-card-desc mb-0">{{ side_hackathon_1.description|truncatechars:90 }}</p>
-                            </div>
-                        {% else %}
-                            <div class="hack-empty-slot-sm"></div>
-                        {% endif %}
-                    </article>
-
-                    <!-- Карточка 3 -->
-                    <article class="hack-card hack-card-sm flex-fill d-flex flex-column justify-content-between">
-                        <div class="hack-media-placeholder hack-media-sm mb-3"></div>
-
-                        {% if side_hackathon_2 %}
-                            <div>
-                                <div class="hack-date mb-1">
-                                    {{ side_hackathon_2.start_date|date:"d M" }} – {{ side_hackathon_2.end_date|date:"d M Y" }} · {{ side_hackathon_2.get_status_display }}
+                                <div class="hack-slide-body d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                            <span class="hack-tag">
+                                                {% if item.tracks.first %}
+                                                    {{ item.tracks.first.title }}
+                                                {% else %}
+                                                    {{ item.get_status_display }}
+                                                {% endif %}
+                                            </span>
+                                            <span class="hack-date">
+                                                {{ item.start_date|date:"d M" }} – {{ item.end_date|date:"d M Y" }}
+                                            </span>
+                                        </div>
+                                        <h3 class="hack-card-title mb-2">{{ item.title }}</h3>
+                                        <p class="hack-card-desc mb-3">{{ item.description|truncatechars:120 }}</p>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between pt-2">
+                                        <span class="hack-date">Дедлайн: {{ item.registration_deadline|date:"d.m.Y" }}</span>
+                                        <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">
+                                            Участвовать ↗
+                                        </a>
+                                    </div>
                                 </div>
-                                <h3 class="hack-card-title-sm mb-1">{{ side_hackathon_2.title }}</h3>
-                                <p class="hack-card-desc mb-0">{{ side_hackathon_2.description|truncatechars:90 }}</p>
+                            </article>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if not is_filtered and hackathons|length < 5 %}
+                        <article class="hack-slide-card">
+                            <div class="hack-slide-cover cover-sunset">
+                                <span class="hack-slide-num">01</span>
                             </div>
-                        {% else %}
-                            <div class="hack-empty-slot-sm"></div>
-                        {% endif %}
-                    </article>
-                </div>
+                            <div class="hack-slide-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <span class="hack-tag">WEB & AI</span>
+                                        <span class="hack-date">20–22 МАЯ 2026 · ОНЛАЙН</span>
+                                    </div>
+                                    <h3 class="hack-card-title mb-2">Neon Horizon 2026</h3>
+                                    <p class="hack-card-desc mb-3">Вдохновляйтесь закатным Майами и создавайте веб-сервисы нового поколения за 48 часов.</p>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between pt-2">
+                                    <span class="hack-date">Регистрация открыта</span>
+                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="hack-slide-card">
+                            <div class="hack-slide-cover cover-ocean">
+                                <span class="hack-slide-num">02</span>
+                            </div>
+                            <div class="hack-slide-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <span class="hack-tag">DATA & ML</span>
+                                        <span class="hack-date">05–07 ИЮН 2026 · ОНЛАЙН</span>
+                                    </div>
+                                    <h3 class="hack-card-title mb-2">Ocean Byte</h3>
+                                    <p class="hack-card-desc mb-3">Анализ городских потоков, умные маршруты и предиктивные модели для мегаполисов.</p>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between pt-2">
+                                    <span class="hack-date">Регистрация открыта</span>
+                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="hack-slide-card">
+                            <div class="hack-slide-cover cover-lilac">
+                                <span class="hack-slide-num">03</span>
+                            </div>
+                            <div class="hack-slide-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <span class="hack-tag">GAMEDEV</span>
+                                        <span class="hack-date">19–21 ИЮН 2026 · ГИБРИД</span>
+                                    </div>
+                                    <h3 class="hack-card-title mb-2">Glitch Camp</h3>
+                                    <p class="hack-card-desc mb-3">Игровой прототип с ретро-вайбом 80-х и динамичной физикой за одни выходные.</p>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between pt-2">
+                                    <span class="hack-date">Скоро старт</span>
+                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="hack-slide-card">
+                            <div class="hack-slide-cover cover-peach">
+                                <span class="hack-slide-num">04</span>
+                            </div>
+                            <div class="hack-slide-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <span class="hack-tag">FINTECH</span>
+                                        <span class="hack-date">10–12 ИЮЛ 2026 · ОНЛАЙН</span>
+                                    </div>
+                                    <h3 class="hack-card-title mb-2">Vice Pay Hack</h3>
+                                    <p class="hack-card-desc mb-3">Платёжные боты, аналитика личных финансов и безопасные микротранзакции.</p>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between pt-2">
+                                    <span class="hack-date">Скоро старт</span>
+                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="hack-slide-card">
+                            <div class="hack-slide-cover cover-night">
+                                <span class="hack-slide-num">05</span>
+                            </div>
+                            <div class="hack-slide-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <span class="hack-tag">DESIGN & UX</span>
+                                                                                <span class="hack-date">24–26 ИЮЛ 2026 · ОФЛАЙН</span>
+                                    </div>
+                                    <h3 class="hack-card-title mb-2">Sunset UI Sprint</h3>
+                                    <p class="hack-card-desc mb-3">Проектирование интерактивных дизайн-систем и мобильных интерфейсов с нуля.</p>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between pt-2">
+                                    <span class="hack-date">Скоро старт</span>
+                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
+                                </div>
+                            </div>
+                        </article>
+                    {% endif %}
+                
+
+                                    {% if is_filtered and not hackathons %}
+                        <div class="text-center py-5 w-100">
+                            <p class="section-subtitle mb-3">По вашему запросу хакатоны не найдены.</p>
+                            <a href="{% url 'home' %}#hackathons" class="btn btn-vice-outline btn-sm px-3 py-2">Сбросить фильтры</a>
+                        </div>
+                    {% endif %}
+
+                    </div>
+                <div class="carousel-dots d-flex justify-content-center gap-2 mt-4" id="hackDots"></div>
             </div>
         </div>
     </section>
+
+
 
         <!-- создать хакатон -->
     <section class="organizer-section py-5" id="create-hackathon">
@@ -240,4 +401,76 @@
 
 
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const cards = Array.from(document.querySelectorAll('.hack-slide-card'));
+    const prevBtn = document.getElementById('hackPrevBtn');
+    const nextBtn = document.getElementById('hackNextBtn');
+    const dotsBox = document.getElementById('hackDots');
+    const viewport = document.getElementById('hackCarousel');
+    if (!cards.length) return;
+
+    let active = cards.length >= 5 ? 2 : (cards.length > 2 ? 1 : 0);
+
+    cards.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('aria-label', `Слайд ${idx + 1}`);
+        dot.addEventListener('click', () => { active = idx; render(); });
+        dotsBox.appendChild(dot);
+    });
+
+    const dots = Array.from(dotsBox.querySelectorAll('.carousel-dot'));
+
+    function render() {
+        const total = cards.length;
+        const prev1 = (active - 1 + total) % total;
+        const next1 = (active + 1) % total;
+        const prev2 = (active - 2 + total) % total;
+        const next2 = (active + 2) % total;
+
+        cards.forEach((card, i) => {
+            card.classList.remove('is-active', 'is-prev', 'is-next', 'is-prev-2', 'is-next-2', 'is-hidden');
+
+            if (i === active) card.classList.add('is-active');
+            else if (i === prev1) card.classList.add('is-prev');
+            else if (i === next1) card.classList.add('is-next');
+            else if (total >= 5 && i === prev2) card.classList.add('is-prev-2');
+            else if (total >= 5 && i === next2) card.classList.add('is-next-2');
+            else card.classList.add('is-hidden');
+        });
+
+        dots.forEach((d, i) => d.classList.toggle('active', i === active));
+    }
+
+    cards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+            if (idx !== active) { active = idx; render(); }
+        });
+    });
+
+    prevBtn?.addEventListener('click', () => {
+        active = (active - 1 + cards.length) % cards.length;
+        render();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+        active = (active + 1) % cards.length;
+        render();
+    });
+
+    let startX = 0;
+    viewport?.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    viewport?.addEventListener('touchend', (e) => {
+        const diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 40) {
+            active = diff > 0 ? (active + 1) % cards.length : (active - 1 + cards.length) % cards.length;
+            render();
+        }
+    });
+
+    render();
+});
+</script>
 {% endblock %}
