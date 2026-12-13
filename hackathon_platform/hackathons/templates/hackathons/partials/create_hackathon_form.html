@@ -5,6 +5,16 @@
     </div>
 
     <div class="folder-body">
+        {% if created_hackathon %}
+            <div class="alert-vice-success mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <i class="fa-solid fa-rocket me-2"></i>
+                    <strong>Хакатон «{{ created_hackathon.title }}» создан!</strong> Он уже в каталоге. Чтобы запустить ещё один, отправьте новую заявку выше.
+                </div>
+                <a href="{% url 'home' %}#hackathons" class="btn btn-vice btn-sm px-3">Посмотреть на главной ↗</a>
+            </div>
+        {% endif %}
+
         {% if user.role == 'organizer' or user.is_staff %}
             <div class="mb-4">
                 <h2 class="vice-title mb-2">Запусти свой <span>хакатон</span></h2>
@@ -12,16 +22,6 @@
                     Заполни карточку события — после публикации хакатон сразу появится в каталоге на главной странице.
                 </p>
             </div>
-
-            {% if created_hackathon %}
-                <div class="alert-vice-success mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <div>
-                        <i class="fa-solid fa-rocket me-2"></i>
-                        <strong>Хакатон «{{ created_hackathon.title }}» создан!</strong> Он уже доступен в каталоге.
-                    </div>
-                    <a href="{% url 'home' %}#hackathons" class="btn btn-vice btn-sm px-3">Посмотреть на главной ↗</a>
-                </div>
-            {% endif %}
 
             {% if error_msg %}
                 <div class="alert-vice-error mb-4">
@@ -126,7 +126,7 @@
             </form>
 
         {% else %}
-           <!-- заглушка для безправных -->
+            <!-- заглушка для безправных -->
             <div class="text-center py-4">
                 <div class="locked-icon-badge mx-auto mb-3">
                     <i class="fa-solid fa-lock"></i>

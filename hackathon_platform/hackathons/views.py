@@ -3,26 +3,59 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.views.decorators.http import require_POST
 from django.core.mail import send_mail
-from .models import Hackathon, Team, User
-from .forms import CustomAuthenticationForm, CustomUserCreationForm, UserProfileForm
+from django.db.models import Q
 from django.utils.dateparse import parse_datetime
 from django.utils import timezone
 from .models import Hackathon, Track, Team, User
+from .forms import CustomAuthenticationForm, CustomUserCreationForm, UserProfileForm
 
 
 def index(request):
     """Главная страница хакатона (Лендинг) — доступна всем"""
-    hackathons_qs = Hackathon.objects.exclude(status='finished').order_by('start_date')[:3]
-    hackathons_list = list(hackathons_qs)
+    q = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+    date = request.GET.get('date', '').strip()
+    track = request.GET.get('track', '').strip()
+
+    is_filtered = bool(q or status or date or track)
+
+    if is_filtered:
+        hackathons_qs = Hackathon.objects.all().order_by('start_date')
+    else:
+        hackathons_qs = Hackathon.objects.exclude(status='finished').order_by('start_date')
+
+    if q:
+        hackathons_qs = hackathons_qs.filter(
+            Q(title__icontains=q) | Q(description__icontains=q)
+        )
+    if status:
+        hackathons_qs = hackathons_qs.filter(status=status)
+    if date:
+        hackathons_qs = hackathons_qs.filter(
+            Q(start_date__date=date) | (Q(start_date__date__lte=date) & Q(end_date__date__gte=date))
+        )
+    if track:
+        hackathons_qs = hackathons_qs.filter(tracks__title__icontains=track)
+
+    hackathons_list = list(hackathons_qs.distinct()[:12])
+    tracks_list = Track.objects.values_list('title', flat=True).distinct()
 
     main_hackathon = hackathons_list[0] if len(hackathons_list) > 0 else None
     side_hackathon_1 = hackathons_list[1] if len(hackathons_list) > 1 else None
     side_hackathon_2 = hackathons_list[2] if len(hackathons_list) > 2 else None
 
     context = {
+        'hackathons': hackathons_list,
         'main_hackathon': main_hackathon,
         'side_hackathon_1': side_hackathon_1,
         'side_hackathon_2': side_hackathon_2,
+        'status_choices': Hackathon.STATUS_CHOICES,
+        'tracks_list': tracks_list,
+        'q': q,
+        'selected_status': status,
+        'selected_date': date,
+        'selected_track': track,
+        'is_filtered': is_filtered,
     }
     return render(request, 'hackathons/index.html', context)
 
@@ -190,6 +223,7 @@ def login(request):
         return redirect('dashboard')
     return render(request, 'hackathons/login.html', {'form': form})
 
+
 @login_required(login_url='login')
 @require_POST
 def create_hackathon(request):
@@ -250,6 +284,10 @@ def create_hackathon(request):
             description=f"Основной трек хакатона «{title}»",
             prize_pool=prize_pool or "Уточняется",
         )
+
+    if user.role == 'organizer' and not user.is_staff:
+        user.role = 'participant'
+        user.save(update_fields=['role'])
 
     return render(request, 'hackathons/partials/create_hackathon_form.html', {
         'user': user,
