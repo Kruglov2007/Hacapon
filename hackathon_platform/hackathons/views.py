@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.views.decorators.http import require_POST
@@ -6,7 +6,17 @@ from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils.dateparse import parse_datetime
 from django.utils import timezone
-from .models import Hackathon, Track, Team, User
+from .models import (
+    Hackathon,
+    Track,
+    Team,
+    TeamMember,
+    JoinRequest,
+    HackathonRegistration,
+    HackathonQuestion,
+    User,
+)
+
 from .forms import CustomAuthenticationForm, CustomUserCreationForm, UserProfileForm
 
 
@@ -59,21 +69,88 @@ def index(request):
     }
     return render(request, 'hackathons/index.html', context)
 
+def _build_hub_context(user, selected_hackathon=None, hub_msg=None, hub_error=None):
+    user_regs = list(
+        HackathonRegistration.objects.filter(user=user)
+        .select_related('hackathon', 'track')
+        .order_by('-created_at')
+    )
+
+    if selected_hackathon is None and user_regs:
+        selected_hackathon = user_regs[0].hackathon
+
+    current_reg = None
+    user_team = None
+    open_teams = []
+    solo_participants = []
+    incoming_requests = []
+    questions = []
+
+    if selected_hackathon:
+        current_reg = HackathonRegistration.objects.filter(
+            user=user, hackathon=selected_hackathon
+        ).select_related('track').first()
+
+        user_team = Team.objects.filter(
+            hackathon=selected_hackathon, members=user
+        ).select_related('leader', 'track').prefetch_related('members').first()
+
+        teams_qs = (
+            Team.objects.filter(hackathon=selected_hackathon)
+            .select_related('leader', 'track')
+            .prefetch_related('members')
+        )
+        if user_team:
+            teams_qs = teams_qs.exclude(id=user_team.id)
+        open_teams = [t for t in teams_qs if t.members.count() < 5]
+
+        busy_user_ids = TeamMember.objects.filter(
+            team__hackathon=selected_hackathon
+        ).values_list('user_id', flat=True)
+        solo_participants = (
+            HackathonRegistration.objects.filter(hackathon=selected_hackathon)
+            .exclude(user=user)
+            .exclude(user_id__in=busy_user_ids)
+            .select_related('user', 'track')
+        )
+
+        if user_team and user_team.leader_id == user.id:
+            incoming_requests = JoinRequest.objects.filter(
+                team=user_team, status='pending'
+            ).select_related('sender')
+
+        questions = HackathonQuestion.objects.filter(
+            hackathon=selected_hackathon
+        ).select_related('user')[:15]
+
+    return {
+        'user': user,
+        'user_regs': user_regs,
+        'selected_hackathon': selected_hackathon,
+        'current_reg': current_reg,
+        'user_team': user_team,
+        'open_teams': open_teams,
+        'solo_participants': solo_participants,
+        'incoming_requests': incoming_requests,
+        'questions': questions,
+        'hub_msg': hub_msg,
+        'hub_error': hub_error,
+    }
+
 
 @login_required(login_url='login')
 def dashboard(request):
-    """Личный кабинет: профиль, заявка на организатора и создание хакатона"""
+    """Личный кабинет: профиль, участие в хакатонах, команды и форма организатора"""
     user = request.user
-    user_team = Team.objects.filter(teammember__user=user).first()
-    active_hackathon = Hackathon.objects.first()
     profile_form = UserProfileForm(instance=user)
 
-    context = {
-        'user': user,
-        'team': user_team,
-        'hackathon': active_hackathon,
-        'profile_form': profile_form,
-    }
+    selected_hackathon = None
+    hack_id = request.GET.get('hackathon')
+    if hack_id:
+        selected_hackathon = Hackathon.objects.filter(id=hack_id).first()
+
+    context = _build_hub_context(user, selected_hackathon=selected_hackathon)
+    context['profile_form'] = profile_form
     return render(request, 'hackathons/dashboard.html', context)
 
 
@@ -293,3 +370,172 @@ def create_hackathon(request):
         'user': user,
         'created_hackathon': hackathon,
     })
+
+@login_required(login_url='login')
+@require_POST
+def register_hackathon(request):
+    """HTMX: регистрация пользователя на выбранный хакатон"""
+    hackathon = get_object_or_404(Hackathon, id=request.POST.get('hackathon_id'))
+    track_id = request.POST.get('track_id')
+    track = Track.objects.filter(id=track_id, hackathon=hackathon).first() if track_id else None
+    about_role = (request.POST.get('about_role') or '').strip()
+
+    HackathonRegistration.objects.get_or_create(
+        user=request.user,
+        hackathon=hackathon,
+        defaults={'track': track, 'about_role': about_role},
+    )
+    ctx = _build_hub_context(
+        request.user,
+        selected_hackathon=hackathon,
+        hub_msg=f'Вы зарегистрированы на хакатон «{hackathon.title}»!',
+    )
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+
+@login_required(login_url='login')
+@require_POST
+def create_team(request):
+    """HTMX: создание команды с генерацией 6-значного кода"""
+    hackathon = get_object_or_404(Hackathon, id=request.POST.get('hackathon_id'))
+    name = (request.POST.get('team_name') or '').strip()
+    track_id = request.POST.get('track_id')
+    track = Track.objects.filter(id=track_id, hackathon=hackathon).first() if track_id else None
+
+    if not name:
+        ctx = _build_hub_context(request.user, hackathon, hub_error='Введите название команды.')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    if Team.objects.filter(hackathon=hackathon, members=request.user).exists():
+        ctx = _build_hub_context(request.user, hackathon, hub_error='Вы уже состоите в команде этого хакатона.')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    if Team.objects.filter(hackathon=hackathon, name__iexact=name).exists():
+        ctx = _build_hub_context(request.user, hackathon, hub_error='Команда с таким названием уже существует.')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    team = Team.objects.create(
+        hackathon=hackathon,
+        track=track,
+        name=name,
+        leader=request.user,
+    )
+    TeamMember.objects.create(team=team, user=request.user)
+
+    ctx = _build_hub_context(
+        request.user,
+        hackathon,
+        hub_msg=f'Команда «{team.name}» создана! Ваш 6-значный пароль: {team.invite_code}',
+    )
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+
+@login_required(login_url='login')
+@require_POST
+def join_team_by_code(request):
+    """HTMX: вступление в команду по 6-значному инвайт-коду"""
+    hackathon = get_object_or_404(Hackathon, id=request.POST.get('hackathon_id'))
+    code = (request.POST.get('invite_code') or '').strip().upper()
+
+    if Team.objects.filter(hackathon=hackathon, members=request.user).exists():
+        ctx = _build_hub_context(request.user, hackathon, hub_error='Вы уже состоите в команде этого хакатона.')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    team = Team.objects.filter(hackathon=hackathon, invite_code=code).first()
+    if not team:
+        ctx = _build_hub_context(request.user, hackathon, hub_error='Неверный 6-значный пароль команды.')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    if team.members.count() >= 5:
+        ctx = _build_hub_context(request.user, hackathon, hub_error='В этой команде уже максимум участников (5).')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    TeamMember.objects.create(team=team, user=request.user)
+    ctx = _build_hub_context(
+        request.user,
+        hackathon,
+        hub_msg=f'Вы успешно вступили в команду «{team.name}»!',
+    )
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+
+@login_required(login_url='login')
+@require_POST
+def send_join_request(request, team_id):
+    """HTMX: отправка заявки на вступление в открытую команду"""
+    team = get_object_or_404(Team, id=team_id)
+    hackathon = team.hackathon
+
+    if Team.objects.filter(hackathon=hackathon, members=request.user).exists():
+        ctx = _build_hub_context(request.user, hackathon, hub_error='Вы уже состоите в команде этого хакатона.')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    JoinRequest.objects.get_or_create(
+        sender=request.user,
+        team=team,
+        status='pending',
+        defaults={'message': (request.POST.get('message') or '').strip()},
+    )
+    ctx = _build_hub_context(
+        request.user,
+        hackathon,
+        hub_msg=f'Заявка в команду «{team.name}» отправлена капитану!',
+    )
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+
+@login_required(login_url='login')
+@require_POST
+def handle_join_request(request, req_id, decision):
+    """HTMX: капитан принимает или отклоняет заявку участника"""
+    join_req = get_object_or_404(JoinRequest, id=req_id, team__leader=request.user)
+    team = join_req.team
+    hackathon = team.hackathon
+
+    if decision == 'accept':
+        if team.members.count() < 5 and not Team.objects.filter(hackathon=hackathon, members=join_req.sender).exists():
+            TeamMember.objects.get_or_create(team=team, user=join_req.sender)
+            join_req.status = 'accepted'
+            join_req.save(update_fields=['status'])
+            msg = f'Участник {join_req.sender.username} принят в команду!'
+        else:
+            join_req.status = 'rejected'
+            join_req.save(update_fields=['status'])
+            msg = 'Не удалось принять участника (команда заполнена или участник уже в другой команде).'
+    else:
+        join_req.status = 'rejected'
+        join_req.save(update_fields=['status'])
+        msg = 'Заявка отклонена.'
+
+    ctx = _build_hub_context(request.user, hackathon, hub_msg=msg)
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+
+@login_required(login_url='login')
+@require_POST
+def ask_organizer_question(request):
+    """HTMX: отправка вопроса организаторам хакатона"""
+    hackathon = get_object_or_404(Hackathon, id=request.POST.get('hackathon_id'))
+    question_text = (request.POST.get('question_text') or '').strip()
+
+    if not question_text:
+        ctx = _build_hub_context(request.user, hackathon, hub_error='Напишите текст вопроса перед отправкой.')
+        return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+
+    HackathonQuestion.objects.create(
+        hackathon=hackathon,
+        user=request.user,
+        question_text=question_text,
+    )
+    ctx = _build_hub_context(
+        request.user,
+        hackathon,
+        hub_msg='Ваш вопрос отправлен организаторам!',
+    )
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
+@login_required(login_url='login')
+def switch_hackathon(request, hackathon_id):
+    """HTMX: мгновенное переключение между хакатонами без перезагрузки страницы"""
+    hackathon = get_object_or_404(Hackathon, id=hackathon_id)
+    ctx = _build_hub_context(request.user, selected_hackathon=hackathon)
+    return render(request, 'hackathons/partials/hackathon_hub.html', ctx)
