@@ -1,9 +1,14 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.views.decorators.http import require_POST
+from django.core.mail import send_mail
 from django.db.models import Q
-from .models import Hackathon, Team, User, Track
-from django.contrib.auth import login as auth_login
-from .forms import CustomAuthenticationForm, CustomUserCreationForm
+from django.utils.dateparse import parse_datetime
+from django.utils import timezone
+from .models import Hackathon, Track, Team, User
+from .forms import CustomAuthenticationForm, CustomUserCreationForm, UserProfileForm
+
 
 def index(request):
     """Главная страница хакатона (Лендинг) — доступна всем"""
@@ -54,32 +59,145 @@ def index(request):
     }
     return render(request, 'hackathons/index.html', context)
 
+
 @login_required(login_url='login')
 def dashboard(request):
-    """
-    Объединенный Личный кабинет - доступен только после входа.
-    Здесь отображается профиль, управление командой и статус проекта.
-    """
+    """Личный кабинет: профиль, заявка на организатора и создание хакатона"""
     user = request.user
-    
-    # Пытаемся найти команду пользователя на текущем хакатоне через промежуточную таблицу TeamMember
     user_team = Team.objects.filter(teammember__user=user).first()
-    
-    # Получаем активный хакатон для вывода таймера и дедлайнов в кабинете
-    active_hackathon = Hackathon.objects.first() 
+    active_hackathon = Hackathon.objects.first()
+    profile_form = UserProfileForm(instance=user)
 
     context = {
         'user': user,
         'team': user_team,
         'hackathon': active_hackathon,
+        'profile_form': profile_form,
     }
     return render(request, 'hackathons/dashboard.html', context)
+
+
+def logout_view(request):
+    """Выход из аккаунта с возвратом на главную"""
+    auth_logout(request)
+    return redirect('home')
+
+
+@login_required(login_url='login')
+def edit_profile(request):
+    """HTMX: обновление данных профиля"""
+    user = request.user
+    if request.method == 'POST':
+        form = UserProfileForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            return render(request, 'hackathons/partials/profile_card.html', {
+                'user': user,
+                'profile_form': UserProfileForm(instance=user),
+                'saved_success': True,
+            })
+        return render(request, 'hackathons/partials/profile_card.html', {
+            'user': user,
+            'profile_form': form,
+            'edit_mode': True,
+        })
+
+    edit_mode = request.GET.get('mode') == 'edit'
+    return render(request, 'hackathons/partials/profile_card.html', {
+        'user': user,
+        'profile_form': UserProfileForm(instance=user),
+        'edit_mode': edit_mode,
+    })
+
+
+@login_required(login_url='login')
+@require_POST
+def add_skill(request):
+    """HTMX: добавление навыка в список skills пользователя"""
+    user = request.user
+    new_skill = (request.POST.get('skill') or '').strip()
+    skills = list(user.skills or [])
+    if new_skill and len(new_skill) <= 30 and new_skill not in skills:
+        skills.append(new_skill)
+        user.skills = skills
+        user.save(update_fields=['skills'])
+    return render(request, 'hackathons/partials/skills_list.html', {'user': user})
+
+
+@login_required(login_url='login')
+@require_POST
+def delete_skill(request, skill):
+    """HTMX: удаление навыка из списка skills"""
+    user = request.user
+    skills = list(user.skills or [])
+    if skill in skills:
+        skills.remove(skill)
+        user.skills = skills
+        user.save(update_fields=['skills'])
+    return render(request, 'hackathons/partials/skills_list.html', {'user': user})
+
+
+@login_required(login_url='login')
+@require_POST
+def delete_account(request):
+    """Удаление аккаунта пользователя (CRUD: Delete)"""
+    user = request.user
+    auth_logout(request)
+    user.delete()
+    return redirect('home')
+
+
+@login_required(login_url='login')
+@require_POST
+def send_organizer_request(request):
+    """HTMX: отправка заявки на роль организатора на почту администратору"""
+    user = request.user
+    hack_title = (request.POST.get('hack_title') or '').strip()
+    topic = (request.POST.get('topic') or '').strip()
+    hack_format = (request.POST.get('hack_format') or '').strip()
+    dates = (request.POST.get('dates') or '').strip()
+    description = (request.POST.get('description') or '').strip()
+    org_name = (request.POST.get('org_name') or '').strip()
+    experience = (request.POST.get('experience') or '').strip()
+    contact = (request.POST.get('contact') or '').strip()
+
+    if not hack_title or not description or not contact:
+        return render(request, 'hackathons/partials/organizer_form.html', {
+            'user': user,
+            'error_msg': 'Заполните обязательные поля: название хакатона, описание и контакт для связи.',
+            'form_data': request.POST,
+        })
+
+    email_body = (
+        f"Новая заявка на статус организатора от @{user.username} ({user.email})\n\n"
+        f"1. Название хакатона: {hack_title}\n"
+        f"2. Тематика: {topic}\n"
+        f"3. Формат: {hack_format}\n"
+        f"4. Планируемые даты: {dates}\n"
+        f"5. Описание задачи: {description}\n"
+        f"6. Организация: {org_name}\n"
+        f"7. О себе и опыте: {experience}\n"
+        f"8. Контакт для связи: {contact}\n"
+    )
+
+    send_mail(
+        subject=f"[Hacapon] Заявка на организатора: {hack_title}",
+        message=email_body,
+        from_email='noreply@hacapon.local',
+        recipient_list=['admin@hacapon.local'],
+        fail_silently=True,
+    )
+
+    return render(request, 'hackathons/partials/organizer_form.html', {
+        'user': user,
+        'request_sent': True,
+    })
 
 
 def register(request):
     """Страница регистрации нового аккаунта"""
     if request.user.is_authenticated:
-        return redirect('dashboard') # Если уже вошел - кидаем в кабинет
+        return redirect('dashboard')
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
@@ -92,11 +210,10 @@ def register(request):
     return render(request, 'hackathons/register.html', {'form': form})
 
 
-
 def login(request):
     """Страница входа в систему"""
     if request.user.is_authenticated:
-        return redirect('dashboard') # Если уже вошел — кидаем в кабинет
+        return redirect('dashboard')
     form = CustomAuthenticationForm(
         request,
         data=request.POST if request.method == 'POST' else None,
@@ -105,3 +222,74 @@ def login(request):
         auth_login(request, form.get_user())
         return redirect('dashboard')
     return render(request, 'hackathons/login.html', {'form': form})
+
+
+@login_required(login_url='login')
+@require_POST
+def create_hackathon(request):
+    """HTMX: создание нового хакатона и трека в базе данных (для организаторов)"""
+    user = request.user
+    if user.role != 'organizer' and not user.is_staff:
+        return render(request, 'hackathons/partials/create_hackathon_form.html', {
+            'user': user,
+            'error_msg': 'Недостаточно прав. Дождитесь одобрения заявки на роль организатора.',
+        })
+
+    title = (request.POST.get('title') or '').strip()
+    description = (request.POST.get('description') or '').strip()
+    start_raw = request.POST.get('start_date') or ''
+    end_raw = request.POST.get('end_date') or ''
+    deadline_raw = request.POST.get('registration_deadline') or ''
+    track_title = (request.POST.get('track_title') or '').strip()
+    prize_pool = (request.POST.get('prize_pool') or '').strip()
+
+    if not title or not description or not start_raw or not end_raw or not deadline_raw:
+        return render(request, 'hackathons/partials/create_hackathon_form.html', {
+            'user': user,
+            'error_msg': 'Заполните все обязательные поля: название, описание и все три даты.',
+            'form_data': request.POST,
+        })
+
+    start_dt = parse_datetime(start_raw)
+    end_dt = parse_datetime(end_raw)
+    deadline_dt = parse_datetime(deadline_raw)
+
+    if not (start_dt and end_dt and deadline_dt):
+        return render(request, 'hackathons/partials/create_hackathon_form.html', {
+            'user': user,
+            'error_msg': 'Некорректный формат даты и времени.',
+            'form_data': request.POST,
+        })
+
+    if timezone.is_naive(start_dt):
+        start_dt = timezone.make_aware(start_dt)
+    if timezone.is_naive(end_dt):
+        end_dt = timezone.make_aware(end_dt)
+    if timezone.is_naive(deadline_dt):
+        deadline_dt = timezone.make_aware(deadline_dt)
+
+    hackathon = Hackathon.objects.create(
+        title=title,
+        description=description,
+        start_date=start_dt,
+        end_date=end_dt,
+        registration_deadline=deadline_dt,
+        status='registration_open',
+    )
+
+    if track_title:
+        Track.objects.create(
+            hackathon=hackathon,
+            title=track_title,
+            description=f"Основной трек хакатона «{title}»",
+            prize_pool=prize_pool or "Уточняется",
+        )
+
+    if user.role == 'organizer' and not user.is_staff:
+        user.role = 'participant'
+        user.save(update_fields=['role'])
+
+    return render(request, 'hackathons/partials/create_hackathon_form.html', {
+        'user': user,
+        'created_hackathon': hackathon,
+    })

@@ -569,6 +569,189 @@ html {
     color: var(--accent-lilac);
 }
 
+
+
+
+                /*ЛК ПРОФИЛЬ*/
+.profile-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    background: var(--sunset-grad);
+    color: #0E0B16;
+    font-size: 2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.profile-bio {
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 680px;
+}
+
+.spec-badge {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+}
+
+.skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 10px;
+    background: #0E0B16;
+    border: 1px solid rgba(182, 125, 255, 0.3);
+    font-size: 0.72rem;
+    color: var(--text-main);
+}
+
+.skill-remove-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.skill-remove-btn:hover {
+    color: #F49AC2;
+}
+
+.alert-vice-success {
+    background: rgba(182, 125, 255, 0.12);
+    border: 1px solid rgba(182, 125, 255, 0.35);
+    color: var(--accent-lilac);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem;
+}
+
+.btn-danger-outline {
+    background: transparent;
+    border: 1px solid rgba(244, 154, 194, 0.35);
+    color: #F49AC2;
+    font-size: 0.75rem;
+    border-radius: 10px;
+    padding: 0.45rem 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.btn-danger-outline:hover {
+    background: rgba(244, 154, 194, 0.15);
+    color: #FFFFFF;
+}
+
+/*профиль форма 1*/
+.vice-folder-double {
+    position: relative;
+    padding-top: 14px;
+}
+
+.vice-folder-double .folder-tab {
+    width: fit-content;
+}
+
+
+.folder-back-sheet {
+    position: absolute;
+    top: 0;
+    left: 28px;
+    right: 12px;
+    height: 75px;
+    background: linear-gradient(90deg, rgba(182, 125, 255, 0.35) 0%, rgba(244, 154, 194, 0.25) 55%, rgba(253, 187, 159, 0.18) 100%);
+    border: 1px solid rgba(182, 125, 255, 0.38);
+    border-radius: 18px 18px 0 0;
+    z-index: 0;
+}
+
+.alert-vice-error {
+    background: rgba(244, 154, 194, 0.12);
+    border: 1px solid rgba(244, 154, 194, 0.4);
+    color: #F49AC2;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem;
+}
+
+
+/* профиль форма 2*/
+.cover-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    background: #0E0B16;
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cover-option input[type="radio"] {
+    accent-color: var(--accent-lilac);
+}
+
+.cover-option:has(input:checked) {
+    border-color: var(--accent-lilac);
+    background: rgba(182, 125, 255, 0.08);
+}
+
+.cover-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.swatch-sunset { background: linear-gradient(135deg, #FDBB9F, #F49AC2, #B892FF); }
+.swatch-ocean { background: linear-gradient(135deg, #38BDF8, #6366F1); }
+.swatch-lilac { background: linear-gradient(135deg, #B67DFF, #6D28D9); }
+.swatch-peach { background: linear-gradient(135deg, #FDBA74, #FB7185); }
+
+.cover-name {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.locked-icon-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: rgba(182, 125, 255, 0.12);
+    border: 1px solid rgba(182, 125, 255, 0.3);
+    color: var(--accent-lilac);
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Светлая иконка */
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+
+
 /* карусель хакатонов */
 .carousel-nav-btn {
     width: 42px;
@@ -741,7 +924,7 @@ html {
 }
 
 @media (max-width: 767.98px) {
-    @media (max-width: 767.98px) {
+
     .hero-media-placeholder {
         height: 230px;
         min-height: 230px;
@@ -784,7 +967,6 @@ html {
     .vice-title {
         font-size: 1.3rem;
     }
-}
 
 }
 
@@ -874,3 +1056,8 @@ html {
 .hack-slide-card:nth-child(even)::before {
     right: -1px;
 }
+
+.vice-folder-double::before {
+    display: none;
+}
+

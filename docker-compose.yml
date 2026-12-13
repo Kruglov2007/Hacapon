@@ -2,13 +2,13 @@ services:
   web:
     build: .
     container_name: hacapon-web
-    command: python manage.py runserver 0.0.0.0:8000
+    command: gunicorn --bind 0.0.0.0:8000 --workers 3 hackathon_platform.wsgi:application
     ports:
       - "8000:8000"
     volumes:
       - ./hackathon_platform:/app/hackathon_platform
     environment:
-      DJANGO_DEBUG: "1"
-      DJANGO_SECRET_KEY: "local-development-secret-key"
-      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-0}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-local-development-secret-key}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}"
     working_dir: /app/hackathon_platform
