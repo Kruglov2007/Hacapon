@@ -26,6 +26,7 @@ body{
         radial-gradient(circle at 80% 85%, rgba(253, 187, 159, 0.09) 0%, transparent 50%);
 }
 
+
 /* Лёгкая зернистость фона */
 .auth-page::before {
     content: "";
@@ -517,6 +518,18 @@ html {
     color: rgba(14, 11, 22, 0.65);
 }
 
+#hacapon_h{  
+    font-size: 4.7rem;
+    text-shadow:
+    -2px 2px 0 #ff0000,
+    -4px 4px 0 #ff7f00,
+    -6px 6px 0 #ffff00,
+    -8px 8px 0 #00ff00,
+    -10px 10px 0 #0000ff,
+    -12px 12px 0 #4b0082,
+    -14px 14px 0 #9400d3;
+}
+
 .check-text {
     font-size: 0.85rem;
     font-weight: 600;
@@ -924,6 +937,18 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 }
 
 @media (max-width: 767.98px) {
+
+    #hacapon_h {
+        font-size: clamp(2rem, 10vw, 4.7rem);
+        text-shadow:
+            -1px 1px 0 #ff0000,
+            -2px 2px 0 #ff7f00,
+            -3px 3px 0 #ffff00,
+            -4px 4px 0 #00ff00,
+            -5px 5px 0 #0000ff,
+            -6px 6px 0 #4b0082,
+            -7px 7px 0 #9400d3;
+    }
 
     .hero-media-placeholder {
         height: 230px;
