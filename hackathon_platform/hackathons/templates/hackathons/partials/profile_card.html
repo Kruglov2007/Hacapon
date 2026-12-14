@@ -1,0 +1,211 @@
+<div id="profile-card-wrapper" class="folder-card vice-folder-double">
+    <div class="folder-back-sheet"></div>
+    <div class="folder-tab d-flex align-items-center gap-2">
+        {% if password_mode %}
+            <span>SECURITY // СМЕНА ПАРОЛЯ</span>
+        {% else %}
+            <span>PROFILE // {{ user.get_role_display|upper }}</span>
+        {% endif %}
+    </div>
+
+    <div class="folder-body">
+        {% if saved_success %}
+            <div class="alert-vice-success mb-4">
+                <i class="fa-solid fa-circle-check me-2"></i>Данные профиля успешно обновлены
+            </div>
+        {% endif %}
+
+        {% if password_changed %}
+            <div class="alert-vice-success mb-4">
+                <i class="fa-solid fa-shield-check me-2"></i>Пароль успешно изменён!
+            </div>
+        {% endif %}
+
+        {% if password_mode %}
+            <!-- смена пароля -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="vice-title mb-0">Смена <span>пароля</span></h2>
+                <button type="button"
+                        class="btn btn-vice-outline btn-sm px-3"
+                        hx-get="{% url 'edit_profile' %}"
+                        hx-target="#profile-card-wrapper"
+                        hx-swap="outerHTML">
+                    Отмена
+                </button>
+            </div>
+
+            <form hx-post="{% url 'change_password' %}"
+                  hx-target="#profile-card-wrapper"
+                  hx-swap="outerHTML">
+                {% csrf_token %}
+
+                {% if password_form.non_field_errors %}
+                    <div class="alert-vice-error mb-3">{{ password_form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="row g-3">
+                    {% for field in password_form %}
+                        <div class="col-md-4">
+                            <label for="{{ field.id_for_label }}" class="vice-label">
+                                {{ field.label }} <span style="color: var(--accent-lilac);">*</span>
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <ul class="vice-error-list">
+                                    {% for error in field.errors %}
+                                        <li>! {{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <button type="submit" class="btn btn-vice">
+                        Обновить пароль
+                    </button>
+
+                    <a href="/password-reset/?email={{ user.email }}" class="vice-link small">
+                        <i class="fa-solid fa-key me-1"></i> Забыли пароль?
+                    </a>
+                </div>
+            </form>
+
+        {% elif edit_mode %}
+            <!-- редакт. профиля -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="vice-title mb-0">Редактирование <span>профиля</span></h2>
+                <button type="button"
+                        class="btn btn-vice-outline btn-sm px-3"
+                        hx-get="{% url 'edit_profile' %}"
+                        hx-target="#profile-card-wrapper"
+                        hx-swap="outerHTML">
+                    Отмена
+                </button>
+            </div>
+
+            <form hx-post="{% url 'edit_profile' %}"
+                  hx-target="#profile-card-wrapper"
+                  hx-swap="outerHTML">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="vice-label">{{ profile_form.first_name.label }}</label>
+                        {{ profile_form.first_name }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="vice-label">{{ profile_form.specialization.label }}</label>
+                        {{ profile_form.specialization }}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="vice-label">{{ profile_form.github_url.label }}</label>
+                        {{ profile_form.github_url }}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="vice-label">{{ profile_form.bio.label }}</label>
+                        {{ profile_form.bio }}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <button type="submit" class="btn btn-vice">
+                        Сохранить изменения
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger-outline btn-sm"
+                            onclick="if(confirm('Вы уверены, что хотите навсегда удалить свой аккаунт?')) { document.getElementById('delete-account-form').submit(); }">
+                        <i class="fa-solid fa-trash-can me-1"></i> Удалить аккаунт
+                    </button>
+                </div>
+            </form>
+
+            <form id="delete-account-form" method="post" action="{% url 'delete_account' %}" class="d-none">
+                {% csrf_token %}
+            </form>
+
+        {% else %}
+            <!-- просмотр профиля -->
+            <div class="row align-items-start g-4">
+                <div class="col-auto">
+                    <div class="profile-avatar">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-2">
+                        <div>
+                            <h1 class="vice-title mb-1">
+                                {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}
+                                <span>@{{ user.username }}</span>
+                            </h1>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                <span class="hack-tag">{{ user.get_role_display }}</span>
+                                {% if user.specialization %}
+                                    <span class="spec-badge">{{ user.get_specialization_display }}</span>
+                                {% endif %}
+                                <span class="spec-badge">{{ user.email }}</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="button"
+                                    class="btn btn-vice-outline btn-sm px-3 py-2"
+                                    hx-get="{% url 'change_password' %}"
+                                    hx-target="#profile-card-wrapper"
+                                    hx-swap="outerHTML">
+                                <i class="fa-solid fa-lock me-1"></i> Сменить пароль
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-vice-outline btn-sm px-3 py-2"
+                                    hx-get="{% url 'edit_profile' %}?mode=edit"
+                                    hx-target="#profile-card-wrapper"
+                                    hx-swap="outerHTML">
+                                <i class="fa-solid fa-pen me-1"></i> Редактировать профиль
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="profile-bio mt-3 mb-3">
+                        {% if user.bio %}
+                            {{ user.bio }}
+                        {% else %}
+                            Расскажите о себе и своём опыте, чтобы быстрее находить команду на хакатоны.
+                        {% endif %}
+                    </p>
+
+                    {% if user.github_url %}
+                        <div class="mb-3">
+                            <a href="{{ user.github_url }}" target="_blank" rel="noopener" class="vice-link small">
+                                <i class="fa-brands fa-github me-1"></i> {{ user.github_url }}
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    <!-- навыки -->
+                    <div class="pt-3 border-top border-secondary border-opacity-25">
+                        <div class="vice-label mb-2">СТЕК И НАВЫКИ</div>
+                        {% include 'hackathons/partials/skills_list.html' %}
+
+                        <form class="d-flex gap-2 mt-3"
+                              style="max-width: 340px;"
+                              hx-post="{% url 'add_skill' %}"
+                              hx-target="#skills-container"
+                              hx-swap="outerHTML"
+                              hx-on::after-request="this.reset()">
+                            {% csrf_token %}
+                            <input type="text" name="skill" class="form-control form-control-sm vice-input" placeholder="Новый навык (например, Django)" required>
+                            <button type="submit" class="btn btn-vice btn-sm px-3">+</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>

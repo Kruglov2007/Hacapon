@@ -1,0 +1,57 @@
+{% extends 'hackathons/layout.html' %}
+{% block title %}Личный кабинет — Hacapon{% endblock %}
+
+{% block content %}
+<div class="landing-page" id="top">
+
+    <!-- ШАПКА ЛК -->
+    <header class="landing-navbar sticky-top">
+        <div class="container py-3">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <a href="{% url 'home' %}" class="brand-logo text-decoration-none d-flex align-items-center gap-2">
+                    <span class="brand-dot"></span>
+                    <span>Hacapon</span>
+                </a>
+
+                <nav class="d-none d-md-flex align-items-center gap-4">
+                    <a href="{% url 'home' %}" class="nav-anchor">На главную</a>
+                    <a href="#organizer-request" class="nav-anchor">Заявка на организатора</a>
+                    <a href="#create-hackathon-form" class="nav-anchor">Создание хакатона</a>
+                </nav>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'logout' %}" class="btn btn-vice-outline btn-sm px-3 py-2">Выйти</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- остальное -->
+    <main class="py-5">
+        <div class="container">
+            <!-- Профиль -->
+            <section class="mb-5">
+                {% include 'hackathons/partials/profile_card.html' %}
+            </section>
+            <!-- Мои хакатоны, команды и вопросы -->
+         <section class="mb-5" id="hackathon-hub-section" style="scroll-margin-top: 90px;">
+             {% include 'hackathons/partials/hackathon_hub.html' %}
+         </section>
+
+
+            <!-- форма 1 -->
+            <section class="mb-5" id="organizer-request">
+                {% include 'hackathons/partials/organizer_form.html' %}
+            </section>
+
+            <!-- форма 2 -->
+            <section class="mb-4" id="create-hackathon-form">
+                {% include 'hackathons/partials/create_hackathon_form.html' %}
+            </section>
+
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+<div id="skills-container" class="d-flex flex-wrap align-items-center gap-2">
+    {% for skill in user.skills %}
+        <span class="skill-chip">
+            <span>{{ skill }}</span>
+            <button type="button"
+                    class="skill-remove-btn"
+                    hx-post="{% url 'delete_skill' skill %}"
+                    hx-target="#skills-container"
+                    hx-swap="outerHTML"
+                    title="Удалить навык">×</button>
+        </span>
+    {% empty %}
+            <span class="small" style="color: var(--text-muted);">Навыки пока не добавлены</span>
+    {% endfor %}
+</div>
