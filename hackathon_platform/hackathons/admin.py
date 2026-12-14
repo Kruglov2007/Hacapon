@@ -80,13 +80,16 @@ class TeamAdmin(admin.ModelAdmin):
         "hackathon",
         "track",
         "leader",
+        "place",
         "invite_code",
         "is_checked_in",
     )
-    list_filter = ("hackathon", "track", "is_checked_in")
+    list_filter = ("hackathon", "track", "place", "is_checked_in")
+    list_editable = ("place",)
     search_fields = ("name", "invite_code", "leader__username", "hackathon__title")
     readonly_fields = ("invite_code",)
     inlines = [TeamMemberInline]
+
 
 
 @admin.register(JoinRequest)
@@ -94,7 +97,7 @@ class JoinRequestAdmin(admin.ModelAdmin):
     list_display = ("sender", "team", "status", "created_at")
     list_filter = ("status", "team__hackathon")
     search_fields = ("sender__username", "team__name", "message")
-    autocomplete_fields = ("sender", "team")
+    autocomplete_fields = ("sender", "team")    
 
 @admin.register(HackathonRegistration)
 class HackathonRegistrationAdmin(admin.ModelAdmin):

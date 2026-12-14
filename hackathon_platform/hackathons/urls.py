@@ -7,7 +7,8 @@ urlpatterns = [
     path('login/', views.login, name='login'),
     path('registration/', views.register, name='registration'),
     path('logout/', views.logout_view, name='logout'),
-        path('dashboard/hackathon/switch/<uuid:hackathon_id>/', views.switch_hackathon, name='switch_hackathon'),
+    path('dashboard/hackathon/switch/<uuid:hackathon_id>/', views.switch_hackathon, name='switch_hackathon'),
+    path('dashboard/hackathon/leave/<uuid:hackathon_id>/', views.leave_hackathon, name='leave_hackathon'),
 
 
     # CRUD профиля и навыков
