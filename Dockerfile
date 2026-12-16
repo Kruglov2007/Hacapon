@@ -18,4 +18,5 @@ RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 --chdir /app/hackathon_platform hackathon_platform.wsgi:application"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && (python manage.py createsuperuser --noinput || true) && gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 --chdir /app/hackathon_platform hackathon_platform.wsgi:application"]
+
