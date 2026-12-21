@@ -1,8 +1,23 @@
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: hacapon-db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      POSTGRES_DB: hacapon_db
+      POSTGRES_USER: hacapon_user
+      POSTGRES_PASSWORD: hacapon_pass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hacapon_user -d hacapon_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   web:
     build: .
     container_name: hacapon-web
-    command: gunicorn --bind 0.0.0.0:8000 --workers 3 hackathon_platform.wsgi:application
+    command: sh -c "python manage.py migrate && gunicorn --bind 0.0.0.0:8000 --workers 3 hackathon_platform.wsgi:application"
     ports:
       - "8000:8000"
     volumes:
@@ -11,4 +26,11 @@ services:
       DJANGO_DEBUG: "${DJANGO_DEBUG:-0}"
       DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-local-development-secret-key}"
       DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      DATABASE_URL: "postgres://hacapon_user:hacapon_pass@db:5432/hacapon_db?sslmode=disable"
     working_dir: /app/hackathon_platform
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
