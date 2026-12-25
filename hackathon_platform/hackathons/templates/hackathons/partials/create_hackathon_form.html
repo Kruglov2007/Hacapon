@@ -52,20 +52,26 @@
 
                 <div class="section-kicker mb-3">02 // ТАЙМИНГ И ДЕДЛАЙНЫ</div>
                 <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label class="vice-label">Дедлайн регистрации *</label>
+                    <div class="col-md-3">
+                        <label class="vice-label">Начало регистрации *</label>
+                        <input type="datetime-local" name="registration_start" class="form-control vice-input"
+                               value="{{ form_data.registration_start|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="vice-label">Окончание регистрации *</label>
                         <input type="datetime-local" name="registration_deadline" class="form-control vice-input"
                                value="{{ form_data.registration_deadline|default:'' }}" required>
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="vice-label">Дата старта *</label>
+                    <div class="col-md-3">
+                        <label class="vice-label">Начало хакатона *</label>
                         <input type="datetime-local" name="start_date" class="form-control vice-input"
                                value="{{ form_data.start_date|default:'' }}" required>
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="vice-label">Дата финала *</label>
+                    <div class="col-md-3">
+                        <label class="vice-label">Окончание хакатона *</label>
                         <input type="datetime-local" name="end_date" class="form-control vice-input"
                                value="{{ form_data.end_date|default:'' }}" required>
                     </div>

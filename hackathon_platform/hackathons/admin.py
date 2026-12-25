@@ -57,6 +57,7 @@ class HackathonAdmin(admin.ModelAdmin):
     list_display = (
         "title",
         "status",
+        "registration_start",
         "start_date",
         "end_date",
         "registration_deadline",
@@ -64,6 +65,10 @@ class HackathonAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     search_fields = ("title", "description")
     date_hierarchy = "start_date"
+
+    def get_queryset(self, request):
+        Hackathon.sync_statuses()
+        return super().get_queryset(request)
 
 
 @admin.register(Track)

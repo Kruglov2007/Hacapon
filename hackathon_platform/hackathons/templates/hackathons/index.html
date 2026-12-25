@@ -168,8 +168,6 @@
             </form>
 
             <div class="hack-carousel-viewport" id="hackCarousel">
-
-            <div class="hack-carousel-viewport" id="hackCarousel">
                 <div class="hack-carousel-track" id="hackTrack">
                     {% if hackathons %}
                         {% for item in hackathons %}
@@ -205,110 +203,7 @@
                         {% endfor %}
                     {% endif %}
 
-                    {% if not is_filtered and hackathons|length < 5 %}
-                        <article class="hack-slide-card">
-                            <div class="hack-slide-cover cover-sunset">
-                                <span class="hack-slide-num">01</span>
-                            </div>
-                            <div class="hack-slide-body d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                        <span class="hack-tag">WEB & AI</span>
-                                        <span class="hack-date">20–22 МАЯ 2026 · ОНЛАЙН</span>
-                                    </div>
-                                    <h3 class="hack-card-title mb-2">Neon Horizon 2026</h3>
-                                    <p class="hack-card-desc mb-3">Вдохновляйтесь закатным Майами и создавайте веб-сервисы нового поколения за 48 часов.</p>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between pt-2">
-                                    <span class="hack-date">Регистрация открыта</span>
-                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="hack-slide-card">
-                            <div class="hack-slide-cover cover-ocean">
-                                <span class="hack-slide-num">02</span>
-                            </div>
-                            <div class="hack-slide-body d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                        <span class="hack-tag">DATA & ML</span>
-                                        <span class="hack-date">05–07 ИЮН 2026 · ОНЛАЙН</span>
-                                    </div>
-                                    <h3 class="hack-card-title mb-2">Ocean Byte</h3>
-                                    <p class="hack-card-desc mb-3">Анализ городских потоков, умные маршруты и предиктивные модели для мегаполисов.</p>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between pt-2">
-                                    <span class="hack-date">Регистрация открыта</span>
-                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="hack-slide-card">
-                            <div class="hack-slide-cover cover-lilac">
-                                <span class="hack-slide-num">03</span>
-                            </div>
-                            <div class="hack-slide-body d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                        <span class="hack-tag">GAMEDEV</span>
-                                        <span class="hack-date">19–21 ИЮН 2026 · ГИБРИД</span>
-                                    </div>
-                                    <h3 class="hack-card-title mb-2">Glitch Camp</h3>
-                                    <p class="hack-card-desc mb-3">Игровой прототип с ретро-вайбом 80-х и динамичной физикой за одни выходные.</p>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between pt-2">
-                                    <span class="hack-date">Скоро старт</span>
-                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="hack-slide-card">
-                            <div class="hack-slide-cover cover-peach">
-                                <span class="hack-slide-num">04</span>
-                            </div>
-                            <div class="hack-slide-body d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                        <span class="hack-tag">FINTECH</span>
-                                        <span class="hack-date">10–12 ИЮЛ 2026 · ОНЛАЙН</span>
-                                    </div>
-                                    <h3 class="hack-card-title mb-2">Vice Pay Hack</h3>
-                                    <p class="hack-card-desc mb-3">Платёжные боты, аналитика личных финансов и безопасные микротранзакции.</p>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between pt-2">
-                                    <span class="hack-date">Скоро старт</span>
-                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="hack-slide-card">
-                            <div class="hack-slide-cover cover-night">
-                                <span class="hack-slide-num">05</span>
-                            </div>
-                            <div class="hack-slide-body d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                        <span class="hack-tag">DESIGN & UX</span>
-                                                                                <span class="hack-date">24–26 ИЮЛ 2026 · ОФЛАЙН</span>
-                                    </div>
-                                    <h3 class="hack-card-title mb-2">Sunset UI Sprint</h3>
-                                    <p class="hack-card-desc mb-3">Проектирование интерактивных дизайн-систем и мобильных интерфейсов с нуля.</p>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between pt-2">
-                                    <span class="hack-date">Скоро старт</span>
-                                    <a href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'registration' %}{% endif %}" class="vice-link small">Участвовать ↗</a>
-                                </div>
-                            </div>
-                        </article>
-                    {% endif %}
-                
-
-                                    {% if is_filtered and not hackathons %}
+                    {% if is_filtered and not hackathons %}
                         <div class="text-center py-5 w-100">
                             <p class="section-subtitle mb-3">По вашему запросу хакатоны не найдены.</p>
                             <a href="{% url 'home' %}#hackathons" class="btn btn-vice-outline btn-sm px-3 py-2">Сбросить фильтры</a>

@@ -789,6 +789,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 .hack-carousel-viewport {
     position: relative;
     padding: 1rem 0;
+    overflow: hidden;
 }
 
 .hack-carousel-track {
