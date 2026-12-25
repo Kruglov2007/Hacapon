@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.views.decorators.http import require_POST
 from django.core.mail import send_mail
 from django.db.models import Q
@@ -30,6 +31,7 @@ from .forms import (
 
 def index(request):
     """Главная страница хакатона (Лендинг) — доступна всем"""
+    Hackathon.sync_statuses()
     q = request.GET.get('q', '').strip()
     status = request.GET.get('status', '').strip()
     date = request.GET.get('date', '').strip()
@@ -86,6 +88,10 @@ def index(request):
     return render(request, 'hackathons/index.html', context)
 
 def _build_hub_context(user, selected_hackathon=None, hub_msg=None, hub_error=None):
+    Hackathon.sync_statuses()
+    if selected_hackathon is not None:
+        selected_hackathon.refresh_from_db(fields=['status'])
+
     user_regs = list(
         HackathonRegistration.objects.filter(user=user)
         .select_related('hackathon', 'track')
@@ -330,30 +336,41 @@ def create_hackathon(request):
 
     title = (request.POST.get('title') or '').strip()
     description = (request.POST.get('description') or '').strip()
+    registration_start_raw = request.POST.get('registration_start') or ''
+    deadline_raw = request.POST.get('registration_deadline') or ''
     start_raw = request.POST.get('start_date') or ''
     end_raw = request.POST.get('end_date') or ''
-    deadline_raw = request.POST.get('registration_deadline') or ''
     track_title = (request.POST.get('track_title') or '').strip()
     prize_pool = (request.POST.get('prize_pool') or '').strip()
 
-    if not title or not description or not start_raw or not end_raw or not deadline_raw:
+    if (
+        not title
+        or not description
+        or not registration_start_raw
+        or not deadline_raw
+        or not start_raw
+        or not end_raw
+    ):
         return render(request, 'hackathons/partials/create_hackathon_form.html', {
             'user': user,
-            'error_msg': 'Заполните все обязательные поля: название, описание и все три даты.',
+            'error_msg': 'Заполните все обязательные поля: название, описание и все четыре даты.',
             'form_data': request.POST,
         })
 
+    registration_start_dt = parse_datetime(registration_start_raw)
     start_dt = parse_datetime(start_raw)
     end_dt = parse_datetime(end_raw)
     deadline_dt = parse_datetime(deadline_raw)
 
-    if not (start_dt and end_dt and deadline_dt):
+    if not (registration_start_dt and start_dt and end_dt and deadline_dt):
         return render(request, 'hackathons/partials/create_hackathon_form.html', {
             'user': user,
             'error_msg': 'Некорректный формат даты и времени.',
             'form_data': request.POST,
         })
 
+    if timezone.is_naive(registration_start_dt):
+        registration_start_dt = timezone.make_aware(registration_start_dt)
     if timezone.is_naive(start_dt):
         start_dt = timezone.make_aware(start_dt)
     if timezone.is_naive(end_dt):
@@ -361,14 +378,23 @@ def create_hackathon(request):
     if timezone.is_naive(deadline_dt):
         deadline_dt = timezone.make_aware(deadline_dt)
 
-    hackathon = Hackathon.objects.create(
+    hackathon = Hackathon(
         title=title,
         description=description,
+        registration_start=registration_start_dt,
         start_date=start_dt,
         end_date=end_dt,
         registration_deadline=deadline_dt,
-        status='registration_open',
     )
+    try:
+        hackathon.full_clean()
+    except ValidationError as error:
+        return render(request, 'hackathons/partials/create_hackathon_form.html', {
+            'user': user,
+            'error_msg': ' '.join(error.messages),
+            'form_data': request.POST,
+        })
+    hackathon.save()
 
     if track_title:
         Track.objects.create(

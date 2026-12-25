@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.core.exceptions import ValidationError
 from datetime import timedelta
 
 from .forms import CustomUserCreationForm, CustomPasswordChangeForm
@@ -27,10 +28,11 @@ class BaseFixtureMixin:
         self.hackathon = Hackathon.objects.create(
             title="Hacapon 2026",
             description="Description for the test hackathon",
+            registration_start=now + timedelta(days=2),
             start_date=now + timedelta(days=10),
             end_date=now + timedelta(days=12),
             registration_deadline=now + timedelta(days=5),
-            status="registration_open",
+            status="upcoming",
         )
         self.track = Track.objects.create(
             hackathon=self.hackathon,
@@ -156,12 +158,126 @@ class ModelTests(BaseFixtureMixin, TestCase):
             )
 
 
+class HackathonDateValidationTests(BaseFixtureMixin, TestCase):
+    def test_registration_must_start_before_its_deadline(self):
+        self.hackathon.registration_start = self.hackathon.registration_deadline
+
+        with self.assertRaises(ValidationError) as error:
+            self.hackathon.full_clean()
+
+        self.assertIn("registration_start", error.exception.message_dict)
+
+    def test_registration_must_end_before_hackathon_starts(self):
+        self.hackathon.registration_deadline = self.hackathon.start_date
+
+        with self.assertRaises(ValidationError) as error:
+            self.hackathon.full_clean()
+
+        self.assertIn("registration_deadline", error.exception.message_dict)
+
+    def test_hackathon_must_end_after_it_starts(self):
+        self.hackathon.end_date = self.hackathon.start_date
+
+        with self.assertRaises(ValidationError) as error:
+            self.hackathon.full_clean()
+
+        self.assertIn("end_date", error.exception.message_dict)
+
+
+class HackathonStatusTests(BaseFixtureMixin, TestCase):
+    def test_status_is_derived_from_each_date_interval(self):
+        dates_and_statuses = (
+            (self.hackathon.registration_start - timedelta(seconds=1), "upcoming"),
+            (self.hackathon.registration_start, "registration_open"),
+            (self.hackathon.registration_deadline, "ongoing"),
+            (self.hackathon.start_date, "voting"),
+            (self.hackathon.end_date, "finished"),
+        )
+
+        for at, expected_status in dates_and_statuses:
+            with self.subTest(at=at):
+                self.assertEqual(self.hackathon.calculate_status(at), expected_status)
+
+    def test_save_updates_stored_status_with_date_changes(self):
+        now = timezone.now()
+        self.hackathon.registration_start = now - timedelta(days=1)
+        self.hackathon.registration_deadline = now + timedelta(days=1)
+        self.hackathon.start_date = now + timedelta(days=2)
+        self.hackathon.end_date = now + timedelta(days=3)
+        self.hackathon.status = "finished"
+
+        self.hackathon.save(
+            update_fields=[
+                "registration_start",
+                "registration_deadline",
+                "start_date",
+                "end_date",
+            ]
+        )
+
+        self.hackathon.refresh_from_db()
+        self.assertEqual(self.hackathon.status, "registration_open")
+
+    def test_home_refreshes_stored_status_from_dates(self):
+        now = timezone.now()
+        Hackathon.objects.filter(pk=self.hackathon.pk).update(
+            registration_start=now - timedelta(days=4),
+            registration_deadline=now - timedelta(days=3),
+            start_date=now - timedelta(days=2),
+            end_date=now - timedelta(days=1),
+            status="upcoming",
+        )
+
+        self.client.get(reverse("home"))
+
+        self.hackathon.refresh_from_db()
+        self.assertEqual(self.hackathon.status, "finished")
+
+
+class HackathonCreationTests(BaseFixtureMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.user.role = "organizer"
+        self.user.save(update_fields=["role"])
+        self.client.force_login(self.user)
+
+    def test_create_rejects_registration_deadline_after_hackathon_start(self):
+        now = timezone.now()
+        starts = now + timedelta(days=10)
+        values = {
+            "title": "Invalid date order",
+            "description": "Test hackathon",
+            "registration_start": (now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
+            "registration_deadline": (starts + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M"),
+            "start_date": starts.strftime("%Y-%m-%dT%H:%M"),
+            "end_date": (starts + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M"),
+        }
+
+        response = self.client.post(reverse("create_hackathon"), values)
+
+        self.assertContains(response, "Регистрация должна закончиться до начала хакатона.")
+        self.assertFalse(Hackathon.objects.filter(title=values["title"]).exists())
+
+
 class IndexViewTests(BaseFixtureMixin, TestCase):
     def test_home_lists_open_hackathons(self):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(self.hackathon, response.context["hackathons"])
+        self.assertContains(response, self.hackathon.title)
+
+    def test_home_does_not_show_hackathons_missing_from_database(self):
+        response = self.client.get(reverse("home"))
+
+        for title in (
+            "Neon Horizon 2026",
+            "Ocean Byte",
+            "Glitch Camp",
+            "Vice Pay Hack",
+            "Sunset UI Sprint",
+        ):
+            self.assertNotContains(response, title)
 
     def test_home_search_filters_by_title(self):
         response = self.client.get(reverse("home"), {"q": "Hacapon"})

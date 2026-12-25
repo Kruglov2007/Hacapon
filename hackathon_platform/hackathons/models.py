@@ -3,8 +3,10 @@ import string
 import uuid
 
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 
 def generate_invite_code(length: int = 6) -> str:
@@ -56,6 +58,7 @@ class Hackathon(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255)
     description = models.TextField()
+    registration_start = models.DateTimeField()
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
     registration_deadline = models.DateTimeField()
@@ -65,6 +68,69 @@ class Hackathon(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    def calculate_status(self, at=None) -> str:
+        at = at or timezone.now()
+        if at >= self.end_date:
+            return "finished"
+        if at >= self.start_date:
+            return "voting"
+        if at >= self.registration_deadline:
+            return "ongoing"
+        if at >= self.registration_start:
+            return "registration_open"
+        return "upcoming"
+
+    @classmethod
+    def sync_statuses(cls) -> None:
+        now = timezone.now()
+        changed = []
+        for hackathon in cls.objects.only(
+            "id",
+            "registration_start",
+            "registration_deadline",
+            "start_date",
+            "end_date",
+            "status",
+        ).iterator():
+            new_status = hackathon.calculate_status(now)
+            if hackathon.status != new_status:
+                hackathon.status = new_status
+                changed.append(hackathon)
+        if changed:
+            cls.objects.bulk_update(changed, ["status"])
+
+    def save(self, *args, **kwargs):
+        self.status = self.calculate_status()
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            kwargs["update_fields"] = set(update_fields) | {"status"}
+        super().save(*args, **kwargs)
+
+    def clean(self) -> None:
+        super().clean()
+        errors = {}
+        if (
+            self.registration_start
+            and self.registration_deadline
+            and self.registration_start >= self.registration_deadline
+        ):
+            errors["registration_start"] = (
+                "Начало регистрации должно быть раньше ее окончания."
+            )
+        if (
+            self.registration_deadline
+            and self.start_date
+            and self.registration_deadline >= self.start_date
+        ):
+            errors["registration_deadline"] = (
+                "Регистрация должна закончиться до начала хакатона."
+            )
+        if self.start_date and self.end_date and self.start_date >= self.end_date:
+            errors["end_date"] = "Хакатон должен закончиться после начала."
+        if errors:
+            raise ValidationError(errors)
+
     class Meta:
         verbose_name = "Хакатон"
         verbose_name_plural = "Хакатоны"
